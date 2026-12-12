@@ -14,6 +14,8 @@
    ===================================================================== */
 USE EventPassDB_Core;
 SET NOCOUNT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
 SELECT DB_NAME() AS CurrentDatabase, SYSDATETIME() AS RunAt;
 GO

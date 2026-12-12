@@ -19,7 +19,7 @@ if subprocess.run(['docker', 'exec', CONTAINER, 'test', '-x', SQLCMD]).returncod
 def sql(text):
     proc = subprocess.run(
         ['docker', 'exec', '-i', '-e', f'SQLCMDPASSWORD={PASSWORD}', CONTAINER,
-         SQLCMD, '-S', 'localhost', '-U', 'sa', '-C', '-b', '-r', '1',
+         SQLCMD, '-I', '-S', 'localhost', '-U', 'sa', '-C', '-b', '-r', '1',
          '-f', '65001', '-s', '|', '-W', '-w', '65535'],
         input=text, text=True, capture_output=True, check=False)
     output = proc.stdout + proc.stderr

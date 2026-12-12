@@ -290,7 +290,6 @@ INSERT @B2R (SortNo, Item, Expected, Observed, State, WhatToDo) VALUES
              WHEN @ImportLogRows = 0 AND @NewCustomers = 0 THEN N'Chưa nhập dòng nào.'
              WHEN @ImportLogRows = 195 AND @CustomersNow = 800 + 195 AND @NewCustomers = 195
                   AND @LogNotMatch = 0 AND @ImportLogDistinct = 195 AND @OldChanged = 0 THEN N'—'
-             WHEN @OldChanged > 0 THEN N'800 khách cũ trong s02_Customers đã bị sửa/xóa. Chạy lại s02_1.'
              WHEN @NewCustomers > 0 AND @ImportLogRows = 0 THEN N'Đã nhập nhưng log trống: câu INSERT thiếu OUTPUT … INTO s02_ImportLog.'
              WHEN @LogNotMatch > 0 OR @ImportLogDistinct <> @ImportLogRows THEN N'Log nhập không khớp hoặc lặp khách mới (CustomerID/Email).'
              ELSE N'Số dòng nhập lệch kỳ vọng. Chạy lại s02_1 rồi làm lại B2 từ đầu.' END),

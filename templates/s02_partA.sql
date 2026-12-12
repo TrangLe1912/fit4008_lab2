@@ -11,6 +11,8 @@
 USE EventPassDB_Core;
 GO
 SET NOCOUNT ON;
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
 SELECT DB_NAME() AS CurrentDatabase;   -- phải là EventPassDB_Core
 GO
