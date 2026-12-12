@@ -2,7 +2,7 @@
 
 # Rà soát Lab02 theo phong cách Lab01
 
-Ngày: **12/12/2026** · Phiên bản: **0.2**
+Ngày: **12/12/2026** · Phiên bản: **0.2.1**
 
 Mẫu đối chiếu là [Lab01](https://github.com/TrangLe1912/fit4008_lab1/tree/35b35dc17fc46defda0d287db04f9af1917bb66e), đặc biệt README, tổng quan, nhiệm vụ DML và hướng dẫn nộp bài. Lab02 trước sửa: commit `9d4aa609de9cb2990aa38c2bc6217faeaf529fff`.
 
@@ -30,9 +30,9 @@ Phần tự kiểm vẫn là phản hồi học tập, không chứng minh tác 
 | Mô phỏng độc lập từ seed bằng Python/SQLite | 10/10 mã băm đáp số A khớp; hai tổng tiền A1.3 bằng nhau; bốn mã băm tập ID B1 khớp; tám mã băm tập lỗi B2 và fingerprint dữ liệu nhập khớp; phép cân 300 = 195 + 105 |
 | Kiểm tra tĩnh | Kiểm đường dẫn/tựa mục Markdown nội bộ; mẫu nộp đủ 7 file; CSV/ảnh không bị Git ignore; Python/YAML đọc được; `git diff --check` |
 | SQL Server trên máy rà soát | **UNVERIFIED**: có `sqlcmd` nhưng môi trường không cho phép kết nối TCP `localhost:1433`; không có Docker để dựng engine tại chỗ |
-| SQL Server 2022 qua GitHub Actions | **PASS**: [lượt chạy #4](https://github.com/TrangLe1912/fit4008_lab2/actions/runs/48948930373), trên commit `70bc19c668c9226257ccd6b36349cdac711acaea`; toàn bộ bước kiểm tra tích hợp hoàn tất thành công ngày 12/12/2026. Các thay đổi sau commit này chỉ cập nhật tài liệu kết quả |
+| SQL Server 2022 qua GitHub Actions | **PASS**: [smoke #6](https://github.com/TrangLe1912/fit4008_lab2/actions/runs/48963742105) trên commit `29eba74d1d3560531f30fa5a615168443b238400`; kiểm thử đầy đủ A/B1/B2 cũng PASS, xem mục bên dưới |
 
-Mô phỏng dữ liệu không thay thế thực thi T-SQL. Chưa xác nhận trọn bài giải A/B1/B2 trên SQL Server hoặc thao tác VS Code/Git trên Windows trong lượt rà soát này.
+Mô phỏng dữ liệu không thay thế thực thi T-SQL. Phần xác minh đầy đủ A/B1/B2 đã thực thi và PASS trên SQL Server 2022; chi tiết bên dưới. Chưa kiểm tra thao tác VS Code/Git qua giao diện Windows.
 
 ## Kiểm tra tích hợp tự động
 
@@ -48,6 +48,32 @@ Mô phỏng dữ liệu không thay thế thực thi T-SQL. Chưa xác nhận tr
 - Setup từ chối chạy khi kết nối đã có giao dịch mở.
 
 Đây là kiểm tra tích hợp script hỗ trợ và các trường hợp lỗi, không phải bài giải tham khảo và không xác nhận cả quy trình hoàn vé/nhập đúng của sinh viên. Các số trong bảng tiêu chí chỉ được ghi PASS theo kết quả thực chạy của từng người.
+
+
+## Xác minh đầy đủ A/B1/B2 trên SQL Server 2022
+
+**Kết quả: PASS – hai vòng đầy đủ, 20 ca kiểm thử và bộ smoke.** [Lượt chạy giảng viên](https://github.com/TrangLe1912/in_class_git_github/actions/runs/48963812117) trên mã nguồn Lab02 `29eba74d1d3560531f30fa5a615168443b238400`, bộ tham chiếu `572caa7b2f5fd0efd210fbc8695c176d5a6d2a91`.
+
+Lượt xác minh sau rà soát chạy **bài giải tham chiếu đầy đủ**, không chỉ mẫu còn TODO. Bộ tham chiếu được lưu riêng trong nhánh `codex/fit4008-lab02-e2e-20261212` của repo private `TrangLe1912/in_class_git_github`; nhánh `main` của repo private được giữ nguyên.
+
+| Phần | Điều đã thực thi và đối chiếu |
+| --- | --- |
+| A | Chạy đủ 10 truy vấn T-SQL, ghi đáp số tự tính vào `s02_Answers`; K2 đạt 10/10 |
+| B1 | Bốn giao dịch UPDATE có OUTPUT: 568 vé, 568 chi tiết đơn, 263 thanh toán, 263 đơn; K3 đạt 5/5 |
+| Đối chiếu tiền | Log chi tiết đơn, log thanh toán và A1.3 cùng 786.740.000 đồng |
+| B2 | Phân loại đủ tám lý do theo ưu tiên; 105 dòng bị loại, 195 khách được nhập, khách tăng 800 → 995; K4 đạt 12/12 |
+| Cân nguồn | 300 = 195 + 105; xuất CSV đủ 105 ImportRowID khác nhau |
+| Nguồn và giao dịch | K1: đủ 15 dấu vân tay nguồn khớp; K5: không còn giao dịch mở trong các phiên thực hiện |
+| Lặp lại | Reset rồi chạy toàn bộ A → B1 → B2 lần thứ hai, vẫn đạt K1–K5 |
+| Hồi quy lỗi | Cố ý lệch số dòng B1/B2 thì rollback cả dữ liệu và log; bỏ lọc SUCCEEDED gặp Msg 547 và rollback; chạy lại hoàn vé không phát sinh thay đổi; chạy lại nhập bị chặn; self-check phát hiện sai số tiền log và log nhập lặp ID |
+
+**Lỗi phát hiện bằng thực thi thật:** TRY_CONVERT kiểu 103 có thể nhận `15-08-1990`, dù đề chỉ nhận `yyyy-MM-dd` hoặc `dd/MM/yyyy`. Trước khi chuyển kiểu phải kiểm khuôn đủ 10 ký tự, chữ số và đúng dấu phân cách; sau đó chọn kiểu 23/103 tương ứng để kiểm ngày có tồn tại. Hướng dẫn, mẫu B2 và xử lý lỗi đã được cập nhật; giữ nguyên seed, tập lỗi và đáp số kỳ vọng.
+
+**Sửa self-check:** thay CHAR(10) bằng VARCHAR(10) khi chuẩn hóa ngày sinh cho SHA-256. Với ngày NULL, CHAR đệm 10 dấu cách nên dữ liệu đúng vẫn bị báo sai. Đối chiếu độc lập toàn bộ email/ngày sinh/SĐT bằng Python và SQL đều cho cùng mã băm kỳ vọng sau sửa, ở cả hai vòng.
+
+[Báo cáo JSON lưu riêng cho giảng viên](https://github.com/TrangLe1912/in_class_git_github/blob/48d8175ed7d742f82a3e2aaed5c9fbd305ad07c9/lab02-validation-reports/2026-12-12.json). Artifact của lượt chạy chứa kết quả SQL và CSV 105 dòng lỗi; có thời hạn 30 ngày. Bộ tham chiếu và báo cáo JSON được giữ trong lịch sử Git của nhánh private.
+
+Phạm vi xác nhận là SQL Server 2022 trong container CI. Thao tác giao diện VS Code và nộp Git trên Windows vẫn cần kiểm tra riêng khi triển khai lớp; bộ tham chiếu giảng viên không thay minh chứng tự chạy của sinh viên.
 
 ## Tài liệu kỹ thuật đối chiếu
 
