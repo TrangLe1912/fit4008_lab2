@@ -16,6 +16,7 @@ Mẫu đối chiếu là [Lab01](https://github.com/TrangLe1912/fit4008_lab1/tre
 | A1.6 và A3 chưa chốt rõ phạm vi/tie-break | Làm rõ tập vé/đơn, mọi lần thanh toán, `ROW_NUMBER` có khóa phụ, `RANK` giữ đồng hạng theo tiền; cộng tiền theo đơn trước lũy kế |
 | Hướng dẫn B1 nhắc số lượng dù schema không có `Quantity`; mẫu dùng tổng log thay cho log mới | Sửa theo `UnitPrice` mỗi vé; đếm chênh lệch log; yêu cầu kiểm đúng tập và trạng thái trước khi commit |
 | Mẫu giao dịch chưa có xử lý lỗi thống nhất; setup xóa sandbox ngoài giao dịch tạo lại | Thêm `XACT_ABORT`, `TRY…CATCH`, rollback; chặn setup khi còn giao dịch mở; reset và tạo sandbox cùng giao dịch qua các batch |
+| SQL Server thực thi lộ trường hợp bảng nguồn rỗng; rà soát thêm aggregate có outer reference | Chuẩn hóa JSON rỗng thành `[]` trước SHA-256; dùng tập luật cục bộ trong aggregate để tránh Msg 8124 |
 | Thử nghiệm Msg 547 là tùy chọn ở hướng dẫn nhưng bắt buộc ở rubric/checklist | Thống nhất tùy chọn; điểm bắt buộc dựa vào lời giải thích điều kiện lọc, ràng buộc và cách rollback |
 | K1 chỉ chụp 7 bảng, một số cột; K3 chưa kiểm cột ngoài trạng thái và nội dung log; K4 chưa kiểm đủ khách cũ và log lặp | K1 dùng SHA-256 dữ liệu đủ cột của 14 bảng nguồn + staging, sắp theo PK; K3 kiểm payload/log; K4 kiểm đủ khách cũ, tên khách mới và tính duy nhất của log |
 

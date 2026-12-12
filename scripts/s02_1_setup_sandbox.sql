@@ -58,78 +58,78 @@ EXEC (N'CREATE OR ALTER VIEW dbo.s02_vSourceFingerprint
 AS
 SELECT N''Organizers'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Organizers) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Organizers ORDER BY OrganizerID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Organizers ORDER BY OrganizerID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Venues'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Venues) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Venues ORDER BY VenueID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Venues ORDER BY VenueID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Seats'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Seats) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Seats ORDER BY SeatID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Seats ORDER BY SeatID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Events'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Events) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Events ORDER BY EventID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Events ORDER BY EventID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''EventSessions'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.EventSessions) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.EventSessions ORDER BY SessionID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.EventSessions ORDER BY SessionID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''TicketTypes'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.TicketTypes) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.TicketTypes ORDER BY TicketTypeID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.TicketTypes ORDER BY TicketTypeID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Customers'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Customers) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Customers ORDER BY CustomerID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Customers ORDER BY CustomerID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''SessionSeats'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.SessionSeats) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.SessionSeats ORDER BY SessionSeatID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.SessionSeats ORDER BY SessionSeatID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Orders'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Orders) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Orders ORDER BY OrderID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Orders ORDER BY OrderID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''OrderItems'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.OrderItems) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.OrderItems ORDER BY OrderItemID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.OrderItems ORDER BY OrderItemID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Payments'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Payments) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Payments ORDER BY PaymentID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Payments ORDER BY PaymentID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Tickets'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Tickets) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Tickets ORDER BY TicketID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Tickets ORDER BY TicketID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''TicketScans'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.TicketScans) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.TicketScans ORDER BY ScanID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.TicketScans ORDER BY ScanID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''AuditLogs'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.AuditLogs) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.AuditLogs ORDER BY AuditID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.AuditLogs ORDER BY AuditID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum
 UNION ALL
 SELECT N''Staging_CustomerImport'' AS ObjectName,
        (SELECT COUNT_BIG(*) FROM dbo.Staging_CustomerImport) AS RowCnt,
-       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Staging_CustomerImport ORDER BY ImportRowID
-                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum;');
+       HASHBYTES(''SHA2_256'', COALESCE((SELECT * FROM dbo.Staging_CustomerImport ORDER BY ImportRowID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES), N''[]'')) AS Checksum;');
 
 /* Xóa bản sao cũ ngay trong batch này, để batch sau tạo lại theo đúng cấu trúc mới
    (không có khóa ngoại giữa các bảng s02_*, xóa theo thứ tự nào cũng được). */

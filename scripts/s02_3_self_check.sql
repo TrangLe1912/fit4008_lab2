@@ -150,12 +150,14 @@ SELECT e.Step, e.TableName, CONCAT(e.OldS, N' → ', e.NewS), e.ExpectedRows, c.
 FROM @B1 AS e
 JOIN @B1Payload AS payload ON payload.Step = e.Step
 OUTER APPLY (SELECT COUNT(*) AS Changed,
-                    SUM(CASE WHEN y.OldS = e.OldS AND y.NewS = e.NewS THEN 0 ELSE 1 END) AS WrongPair,
+                    SUM(CASE WHEN y.OldS = rules.OldS AND y.NewS = rules.NewS THEN 0 ELSE 1 END) AS WrongPair,
                     HASHBYTES('SHA2_256', STRING_AGG(CAST(y.ID AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY y.ID)) AS IdHash
-             FROM @Chg AS y WHERE y.Step = e.Step) AS c
+             FROM @Chg AS y JOIN @B1 AS rules ON rules.Step = y.Step
+             WHERE y.Step = e.Step) AS c
 OUTER APPLY (SELECT COUNT(*) AS LogRows, COUNT(DISTINCT y.ID) AS LogDistinct,
-                    SUM(CASE WHEN y.OldS = e.OldS AND y.NewS = e.NewS THEN 0 ELSE 1 END) AS LogBadPair
-             FROM @Log AS y WHERE y.Step = e.Step) AS l
+                    SUM(CASE WHEN y.OldS = rules.OldS AND y.NewS = rules.NewS THEN 0 ELSE 1 END) AS LogBadPair
+             FROM @Log AS y JOIN @B1 AS rules ON rules.Step = y.Step
+             WHERE y.Step = e.Step) AS l
 OUTER APPLY (SELECT HASHBYTES('SHA2_256', STRING_AGG(CAST(z.ID AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY z.ID)) AS LogHash
              FROM (SELECT DISTINCT y.ID FROM @Log AS y WHERE y.Step = e.Step AND y.ID IS NOT NULL) AS z) AS h
 CROSS APPLY (SELECT
