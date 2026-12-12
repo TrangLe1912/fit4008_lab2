@@ -247,9 +247,10 @@ DECLARE @NewNameMismatch INT =
 DECLARE @DirtyName INT = (SELECT COUNT(*) FROM dbo.s02_Customers
                           WHERE CustomerID > 800 AND (FullName <> LTRIM(RTRIM(FullName)) OR LTRIM(RTRIM(FullName)) = N''
                                 OR DATALENGTH(FullName) <> DATALENGTH(LTRIM(RTRIM(FullName)))));
+/* VARCHAR giữ ngày NULL thành chuỗi rỗng; CHAR(10) sẽ đệm 10 dấu cách và làm lệch hash. */
 DECLARE @NewFp VARBINARY(32) =
     (SELECT HASHBYTES('SHA2_256',
-            STRING_AGG(CAST(CONCAT(c.Email, '|', ISNULL(CONVERT(CHAR(10), c.DateOfBirth, 23), ''), '|', ISNULL(c.Phone, '')) AS VARCHAR(MAX)), CHAR(10))
+            STRING_AGG(CAST(CONCAT(c.Email, '|', ISNULL(CONVERT(VARCHAR(10), c.DateOfBirth, 23), ''), '|', ISNULL(c.Phone, '')) AS VARCHAR(MAX)), CHAR(10))
             WITHIN GROUP (ORDER BY CAST(c.Email AS VARBINARY(254))))
      FROM dbo.s02_Customers AS c WHERE c.CustomerID > 800);
 
