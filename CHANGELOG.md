@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2 – Rà soát theo Lab01 (12/12/2026)
+
+- Giữ mô hình thảo luận nhóm 2–4 người, mọi sinh viên tự làm đủ phần và push repo cá nhân; bổ sung phiếu dự đoán, nhận diện và kiểm tra chéo.
+- Phần 0 ưu tiên kiểm tra và dùng lại CSDL Lab01; chỉ reset nguồn khi cần. Setup sau dự đoán, thống nhất lộ trình và kiểu khai báo `@GroupCode`.
+- Làm rõ A1.6, R03, cách xử lý đồng hạng của `ROW_NUMBER`/`RANK`, lũy kế tiền theo đơn; sửa hướng dẫn nhầm cột số lượng.
+- B1/B2 có khung `XACT_ABORT` + `TRY…CATCH`, rollback khi lỗi hoặc chưa hoàn thành; đếm log mới, kiểm đúng tập và phạm vi. Bỏ yêu cầu Msg 547 khỏi điểm bắt buộc; thử nghiệm lỗi vẫn là tùy chọn.
+- K1 chụp SHA-256 đủ cột của 14 bảng nguồn + staging. K3 kiểm cả cột không được đổi và nội dung log. K4 kiểm đủ dữ liệu khách cũ, tên khách mới và log không lặp.
+- Sửa `.gitignore` để CSV/ảnh trong bài cá nhân được Git theo dõi.
+- Thêm kiểm tra tích hợp SQL Server 2022 tự động trên container dùng riêng; không chứa bài giải sinh viên. [Phạm vi và trạng thái xác minh](docs/10-review-and-validation.md).
+
 ## 0.1 – Bản dựng thử (12/12/2026)
 
 - Dựng theo khuôn Lab01 v1.1: mỗi sinh viên một repo, nộp `MSSV_lab02/`, `GroupCode` chỉ là nhãn sandbox.

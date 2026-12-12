@@ -1,6 +1,7 @@
 # Lab02 — Minh chứng tự chạy
 
 Họ tên: …  · MSSV: …  · Lớp: …  · `GroupCode`: `Gxx`
+GitHub username: …  · Repo cá nhân được cấp: …
 
 Mỗi con số phải có lần chạy của chính tôi. Dán kết quả dạng bảng hoặc chèn ảnh đặt trong `evidence/` (ảnh phải thấy tên database và thời điểm). Chưa chạy thì ghi `UNVERIFIED`.
 
@@ -10,7 +11,7 @@ Mỗi con số phải có lần chạy của chính tôi. Dán kết quả dạn
 
 ## 2. Phần B1 — Hoàn vé suất 6
 
-| Câu | Bảng | Từ → sang | Kỳ vọng | `@@ROWCOUNT` | Số dòng log | Quyết định |
+| Câu | Bảng | Từ → sang | Kỳ vọng | `@@ROWCOUNT` | Số dòng log mới | Quyết định |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `s02_Tickets` | VALID → CANCELLED | | | | |
 | 2 | `s02_OrderItems` | PAID → REFUNDED | | | | |
@@ -18,8 +19,10 @@ Mỗi con số phải có lần chạy của chính tôi. Dán kết quả dạn
 | 4 | `s02_Orders` | PAID → REFUNDED | | | | |
 
 - Tiền tính từ log chi tiết đơn: …  · từ log thanh toán: …  · bằng đáp số A1.3 không: …
-- Thử câu 3 thiếu lọc trạng thái: thông báo lỗi (Msg …, tên ràng buộc …): …
-- Giải thích của tôi vì sao bị chặn và vì sao đó là điều tốt: …
+- Thử câu 3 thiếu lọc trạng thái (tùy chọn; nếu bỏ qua ghi rõ): thông báo lỗi (Msg …, tên ràng buộc …): …
+- Giải thích của tôi về điều kiện lọc trạng thái, ràng buộc PaidAt và cách rollback khi lỗi: …
+- Kết quả `@@TRANCOUNT` sau thử nghiệm (nếu có): …
+- Người kiểm tra chéo / nhận xét / chưa đối chiếu: …
 
 ## 3. Phần B2 — Nhập – làm sạch
 

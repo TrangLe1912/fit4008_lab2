@@ -7,12 +7,12 @@
 | Bảng | Dùng cho | Ghi chú |
 | --- | --- | --- |
 | `s02_LabConfig` | Nhãn nhóm | `GroupCode`, thời điểm tạo sandbox |
-| `s02_SourceBaseline` | K1 | Dấu vân tay bảng nguồn và bảng trung gian lúc tạo sandbox |
+| `s02_SourceBaseline` | K1 | SHA-256 dữ liệu đủ cột của 14 bảng nguồn và bảng trung gian lúc tạo sandbox |
 | `s02_Tickets` | B1 câu 1 | Bản sao `dbo.Tickets` |
 | `s02_OrderItems` | B1 câu 2 | Bản sao `dbo.OrderItems` |
 | `s02_Payments` | B1 câu 3 | Bản sao `dbo.Payments`, giữ ràng buộc `CK_s02_Payments_PaidAt` |
 | `s02_Orders` | B1 câu 4 | Bản sao `dbo.Orders` |
-| `s02_RefundLog_Tickets` · `_OrderItems` · `_Payments` · `_Orders` | B1 | Bảng log, không có `CHECK` hay khóa ngoại; mọi cột cho phép `NULL`; `LucGhi` mặc định là thời điểm ghi |
+| `s02_RefundLog_Tickets` · `_OrderItems` · `_Payments` · `_Orders` | B1 | Bảng log, không có `CHECK` hay khóa ngoại; cột nghiệp vụ cho phép `NULL`; `LogID` là khóa chính IDENTITY, `LucGhi` NOT NULL mặc định thời điểm ghi |
 | `s02_Customers` | B2 | Bản sao 800 khách, giữ `PRIMARY KEY`, `UNIQUE` email, `CHECK` email; khách mới bắt đầu từ ID 801 |
 | `s02_ImportErrors` | B2 | `ImportRowID`, `LyDo` |
 | `s02_ImportLog` | B2 | `CustomerID`, `Email`, ghi bằng `OUTPUT` |

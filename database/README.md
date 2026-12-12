@@ -1,6 +1,6 @@
 # database/
 
-Chạy theo thứ tự, mỗi file chạy cả file: `00_create_database.sql` (chỉ khi chưa có CSDL) → `01_schema_constraints.sql` → `02_seed_core.sql` → `99_verify.sql` → `04_seed_lab02_staging.sql`. Hướng dẫn: [Phần 0](../docs/02-preparation.md).
+Nếu nguồn Lab01 còn đúng, chạy `99` → `04`, rồi setup sandbox. Chỉ dựng lại khi cần, theo thứ tự (mỗi file chạy cả file): `00_create_database.sql` (chỉ khi chưa có CSDL) → `01_schema_constraints.sql` → `02_seed_core.sql` → `99_verify.sql` → `04_seed_lab02_staging.sql`. Hướng dẫn: [Phần 0](../docs/02-preparation.md).
 
 | File | Việc |
 | --- | --- |

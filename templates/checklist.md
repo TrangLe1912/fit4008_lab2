@@ -9,13 +9,13 @@
 
 ## Thực hành của tôi
 
-- [ ] `99_verify.sql` → 22/22 PASS trên máy mình (dùng lại CSDL Lab01 hoặc dựng lại 00 → 01 → 02)
+- [ ] `99_verify.sql` → 22/22 PASS trên máy mình (ưu tiên dùng lại CSDL Lab01; chỉ dựng lại khi cần theo Phần 0)
 - [ ] `04_seed_lab02_staging.sql` → 9/9 PASS (L2A–L2I)
 - [ ] `s02_1_setup_sandbox.sql` với đúng mã nhóm; `SANDBOX_READY` mọi bảng OK
 - [ ] A: tự dự đoán → thảo luận → tự chạy → đối chiếu cho 10 câu; ghi đáp số vào `s02_Answers`
 - [ ] Self-check K2 = PASS (10/10) hoặc ghi rõ câu chưa đúng và lý do
 - [ ] B1: 4 câu UPDATE theo nghi thức 4 bước, mỗi câu có `OUTPUT … INTO` log; câu sau lấy nguồn từ log câu trước
-- [ ] B1: đã thử câu 3 thiếu lọc trạng thái trong giao dịch, ghi thông báo lỗi và tên ràng buộc
+- [ ] B1: ghi rõ đã thử câu 3 thiếu lọc trạng thái và kết quả, hoặc “không thực hiện — thử nghiệm tùy chọn”
 - [ ] Self-check K3 = PASS (5/5)
 - [ ] B2: bảng lỗi theo thứ tự ưu tiên, `INSERT … SELECT` + `OUTPUT`, phép cân; xuất CSV bảng lỗi
 - [ ] Self-check K4 = PASS

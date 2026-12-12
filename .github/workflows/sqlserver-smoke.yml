@@ -1,0 +1,41 @@
+name: SQL Server 2022 smoke checks
+on:
+  push:
+    branches: [main]
+    paths: ['database/**', 'scripts/**', 'templates/*.sql', 'tests/**', '.github/workflows/sqlserver-smoke.yml']
+  pull_request:
+    paths: ['database/**', 'scripts/**', 'templates/*.sql', 'tests/**', '.github/workflows/sqlserver-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sqlserver-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable SQL Server 2022
+        shell: bash
+        run: |
+          set -euo pipefail
+          LAB02_CI_PASSWORD="Ci_$(openssl rand -hex 20)!9"
+          echo "::add-mask::$LAB02_CI_PASSWORD"
+          echo "SQLCMDPASSWORD=$LAB02_CI_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name lab02-sql \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+            -e "MSSQL_SA_PASSWORD=$LAB02_CI_PASSWORD" \
+            mcr.microsoft.com/mssql/server:2022-latest
+          for attempt in $(seq 1 60); do
+            if docker exec -e "SQLCMDPASSWORD=$LAB02_CI_PASSWORD" lab02-sql bash -c \
+              'SQLCMD=/opt/mssql-tools18/bin/sqlcmd; [ -x "$SQLCMD" ] || SQLCMD=/opt/mssql-tools/bin/sqlcmd; "$SQLCMD" -S localhost -U sa -C -b -Q "SELECT 1"' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs lab02-sql
+          exit 1
+      - name: Run integration smoke checks
+        run: python3 tests/sqlserver_smoke.py
+      - name: Stop disposable SQL Server
+        if: always()
+        run: docker rm -f lab02-sql || true

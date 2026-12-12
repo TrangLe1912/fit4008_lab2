@@ -4,14 +4,21 @@
 
 ## 7. Làm mới EventPassDB_Core
 
-Lab02 cần dữ liệu nguồn **ở trạng thái gốc**. Đầu buổi, mở từng file trong `database/` và chạy cả file theo thứ tự:
+Tiếp tục dùng **EventPassDB_Core trên máy đã làm Lab01**, kết nối **HQTCSDL-Local**. Không phải dựng lại CSDL nếu nguồn vẫn đúng trạng thái gốc.
 
-1. `00_create_database.sql` — **chỉ** khi máy chưa có `EventPassDB_Core`.
-2. `01_schema_constraints.sql` — xóa và tạo lại 14 bảng nguồn (giữ các bảng `s01_*`, `s02_*`).
-3. `02_seed_core.sql` — nạp dữ liệu giả, tất định.
-4. `99_verify.sql` — phải đạt **22/22 PASS**.
+1. Lưu bài và minh chứng Lab01. Kiểm tra không còn giao dịch mở ở từng cửa sổ (`SELECT @@TRANCOUNT;` phải bằng 0).
+2. Chạy cả file `database/99_verify.sql`. Đủ **22/22 PASS** thì giữ CSDL hiện có và sang §8.
+3. Chỉ khi chưa có CSDL, hoặc kiểm tra FAIL / setup báo 51003, mới dùng nhánh dựng lại dưới đây.
 
-Bốn file này giống hệt Lab01. Ghi kết quả vào `lab_log.md`.
+| Tình trạng | Thứ tự chạy cả file |
+| --- | --- |
+| Chưa có `EventPassDB_Core` | `00_create_database.sql` → `01_schema_constraints.sql` → `02_seed_core.sql` → `99_verify.sql` |
+| Có CSDL nhưng cần khôi phục nguồn | Lưu minh chứng, xử lý giao dịch mở → `01_schema_constraints.sql` → `02_seed_core.sql` → `99_verify.sql` |
+| Nguồn đạt 22/22 PASS và setup không báo lỗi nguồn | Giữ dữ liệu, sang §8 |
+
+**`01` xóa và tạo lại 14 bảng nguồn, làm mất thay đổi đã lưu trong các bảng đó.** Chỉ dùng trên CSDL lab cục bộ; khi chưa rõ nguyên nhân FAIL, ghi thông báo và báo giảng viên trước khi dựng lại. Bảng `s01_*` và `s02_*` được giữ, nhưng sandbox cũ cần setup lại sau khi nguồn thay đổi.
+
+Bốn file `00`, `01`, `02`, `99` giữ nguyên từ Lab01. Ghi nhánh đã dùng và kết quả thực chạy vào `lab_log.md`.
 
 ## 8. Nạp bảng trung gian
 
@@ -26,11 +33,15 @@ Chạy cả file `database/04_seed_lab02_staging.sql`. Script tạo lại `dbo.S
 
 ## 9. Tạo sandbox
 
-1. Mở `scripts/s02_1_setup_sandbox.sql`, sửa **một dòng duy nhất**: `DECLARE @GroupCode NVARCHAR(10) = N'Gxx';` thành mã nhóm, ví dụ `N'G07'`.
+Trước khi setup, ghi **dự đoán cá nhân → kết luận nhóm** vào [phiếu sự cố](../templates/lab_log.md#phiếu-sự-cố--hủy-suất-6). Không sửa lại dự đoán ban đầu sau khi thấy kết quả.
+
+1. Mở `scripts/s02_1_setup_sandbox.sql`, sửa **một dòng duy nhất**: `DECLARE @GroupCode sysname = N'Gxx';` thành mã nhóm, ví dụ `N'G07'`.
 2. Chạy cả file. Script kiểm tra trước (`PREFLIGHT`), rồi trong một giao dịch tạo các bảng `s02_*` (xem [Phần IX](09-sandbox-objects.md)).
 3. Đọc bảng `SANDBOX_READY`: mọi dòng `OK`, `s02_SessionSeats_NoFK` = 5963 dòng (5960 + 3 dòng sai cài sẵn), 4 bảng log = 0 dòng, `TranCount` = 0.
 
-Ghi `CurrentDatabase`, thời điểm và kết quả vào `lab_log.md`.
+Ghi `CurrentDatabase`, thời điểm và kết quả vào `lab_log.md`. Chạy thử self-check lúc này: K1, K5 phải PASS; K2–K4 báo `CHƯA LÀM` nếu chưa có bài. Nếu giữ đáp số A từ lần trước, K2 có thể đã có kết quả.
+
+Không mở thêm một SQL Server dùng chung; `GroupCode` giống nhau trên các máy vẫn là các sandbox độc lập.
 
 ## 10. Chạy lại khi cần
 

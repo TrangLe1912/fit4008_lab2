@@ -27,9 +27,10 @@ Mỗi quy tắc là một truy vấn mang tên lý do. Làm lý do 1–7 trướ
 
 ## 22. Làm sạch và nhập
 
-- `TRIM` họ tên; `TRIM` + `LOWER` email; ngày sinh đổi theo mẫu (`TRY_CONVERT(date, …, 23)` hoặc `… 103`). Số điện thoại và ngày sinh `NULL` là hợp lệ.
+- `TRIM` họ tên; `TRIM` + `LOWER` email; ngày sinh đổi theo mẫu (`TRY_CONVERT(date, …, 23)` hoặc `… 103`). Số điện thoại và ngày sinh `NULL` là hợp lệ. Với ô chuỗi rỗng/toàn khoảng trắng ở SĐT và ngày sinh, dùng `NULLIF(TRIM(…), N'')` để đổi thành `NULL` trước khi kiểm tra và nhập. SĐT có giá trị phải giữ dạng chuỗi để không mất số 0 đầu. Mẫu kiểm email là quy tắc đơn giản của bộ dữ liệu lab, không phải bộ xác thực email đầy đủ.
+- Chụp số khách và số log trước khi nhập. Bao cả việc ghi lỗi và nhập khách trong `BEGIN TRAN` + `TRY…CATCH`, `SET XACT_ABORT ON`; lỗi thì rollback toàn bộ lượt nhập. Khi chạy lại B2, reset sandbox theo §10; không phân loại lại trên bảng khách đã nhập.
 - Một câu `INSERT … SELECT` vào `s02_Customers` cho các dòng không có trong bảng lỗi, kèm `OUTPUT inserted.CustomerID, inserted.Email INTO dbo.s02_ImportLog`, trong nghi thức 4 bước.
-- Tiêu chí `COMMIT`: `@@ROWCOUNT` bằng số dòng hợp lệ kỳ vọng, bằng số dòng log mới, và phép cân ở §23 đúng.
+- Tiêu chí `COMMIT`: `@@ROWCOUNT` bằng số dòng hợp lệ kỳ vọng, bằng số dòng log mới, số khách tăng tương ứng, không thay đổi khách cũ, và phép cân ở §23 đúng. Kiểm theo tập ID/email, không chỉ so số dòng.
 
 ## 23. Phép cân và minh chứng
 

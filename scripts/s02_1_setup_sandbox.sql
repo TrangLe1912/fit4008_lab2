@@ -1,6 +1,6 @@
 /* =====================================================================
    FIT4008 Lab02 | s02_1_setup_sandbox.sql — Preflight và tạo sandbox s02_*
-   Dùng ở: đầu Nhịp 4 (trước Phần A), sau khi Phần 0 đã PASS
+   Dùng ở: Nhịp 2, sau dự đoán cá nhân/nhóm và khi Phần 0 đã PASS
    (database/00 → 01 → 02 → 99 và 04_seed_lab02_staging.sql).
 
    Việc script làm:
@@ -33,7 +33,10 @@ EXEC sys.sp_set_session_context @key = N'FIT4008_Lab02_GroupCode', @value = NULL
 
 DECLARE @GroupCode sysname = N'Gxx';   -- <== SỬA: mã nhóm, ví dụ N'G07'
 
-IF @GroupCode NOT LIKE N'G[0-9][0-9]'
+IF @@TRANCOUNT <> 0
+    THROW 51005, N'Cửa sổ này còn giao dịch mở. Kiểm tra và kết thúc giao dịch trước khi setup.', 1;
+
+IF @GroupCode NOT LIKE N'G[0-9][0-9]' OR DATALENGTH(@GroupCode) <> 6
     THROW 51000, N'Hãy sửa @GroupCode thành mã nhóm do giảng viên cấp (ví dụ N''G07''), rồi chạy lại.', 1;
 
 IF OBJECT_ID(N'dbo.Tickets', N'U') IS NULL OR OBJECT_ID(N'dbo.Customers', N'U') IS NULL
@@ -53,30 +56,86 @@ IF (SELECT COUNT(*) FROM dbo.Customers) <> 800
    (tạo bằng EXEC vì CREATE VIEW phải đứng riêng một batch). */
 EXEC (N'CREATE OR ALTER VIEW dbo.s02_vSourceFingerprint
 AS
-SELECT N''Tickets'' AS ObjectName, COUNT_BIG(*) AS RowCnt,
-       CAST(CHECKSUM_AGG(CHECKSUM(TicketID, Status)) AS BIGINT) AS Checksum
-FROM dbo.Tickets
+SELECT N''Organizers'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Organizers) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Organizers ORDER BY OrganizerID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''OrderItems'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(OrderItemID, Status, UnitPrice)) AS BIGINT)
-FROM dbo.OrderItems
+SELECT N''Venues'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Venues) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Venues ORDER BY VenueID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''Payments'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(PaymentID, PaymentStatus, Amount, PaidAt)) AS BIGINT)
-FROM dbo.Payments
+SELECT N''Seats'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Seats) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Seats ORDER BY SeatID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''Orders'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(OrderID, Status)) AS BIGINT)
-FROM dbo.Orders
+SELECT N''Events'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Events) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Events ORDER BY EventID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''Customers'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(CustomerID, Email, FullName, Phone, DateOfBirth)) AS BIGINT)
-FROM dbo.Customers
+SELECT N''EventSessions'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.EventSessions) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.EventSessions ORDER BY SessionID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''SessionSeats'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(SessionSeatID, SessionID, EventID, VenueID, SeatID, TicketTypeID)) AS BIGINT)
-FROM dbo.SessionSeats
+SELECT N''TicketTypes'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.TicketTypes) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.TicketTypes ORDER BY TicketTypeID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
 UNION ALL
-SELECT N''Staging_CustomerImport'', COUNT_BIG(*), CAST(CHECKSUM_AGG(CHECKSUM(ImportRowID, FullName, Email, Phone, DateOfBirth)) AS BIGINT)
-FROM dbo.Staging_CustomerImport;');
+SELECT N''Customers'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Customers) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Customers ORDER BY CustomerID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''SessionSeats'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.SessionSeats) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.SessionSeats ORDER BY SessionSeatID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''Orders'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Orders) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Orders ORDER BY OrderID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''OrderItems'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.OrderItems) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.OrderItems ORDER BY OrderItemID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''Payments'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Payments) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Payments ORDER BY PaymentID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''Tickets'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Tickets) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Tickets ORDER BY TicketID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''TicketScans'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.TicketScans) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.TicketScans ORDER BY ScanID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''AuditLogs'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.AuditLogs) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.AuditLogs ORDER BY AuditID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum
+UNION ALL
+SELECT N''Staging_CustomerImport'' AS ObjectName,
+       (SELECT COUNT_BIG(*) FROM dbo.Staging_CustomerImport) AS RowCnt,
+       HASHBYTES(''SHA2_256'', (SELECT * FROM dbo.Staging_CustomerImport ORDER BY ImportRowID
+                 FOR JSON PATH, INCLUDE_NULL_VALUES)) AS Checksum;');
 
 /* Xóa bản sao cũ ngay trong batch này, để batch sau tạo lại theo đúng cấu trúc mới
    (không có khóa ngoại giữa các bảng s02_*, xóa theo thứ tự nào cũng được). */
+BEGIN TRY
+BEGIN TRANSACTION;
+
 DROP TABLE IF EXISTS dbo.s02_Tickets, dbo.s02_OrderItems, dbo.s02_Payments, dbo.s02_Orders,
                      dbo.s02_Customers, dbo.s02_SessionSeats_NoFK,
                      dbo.s02_RefundLog_Tickets, dbo.s02_RefundLog_OrderItems,
@@ -85,11 +144,20 @@ DROP TABLE IF EXISTS dbo.s02_Tickets, dbo.s02_OrderItems, dbo.s02_Payments, dbo.
 
 /* Mọi kiểm tra đã qua: chuyển mã nhóm sang batch sau */
 EXEC sys.sp_set_session_context @key = N'FIT4008_Lab02_GroupCode', @value = @GroupCode;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
 GO
 
 DECLARE @GroupCode sysname = CAST(SESSION_CONTEXT(N'FIT4008_Lab02_GroupCode') AS sysname);
 IF @GroupCode IS NULL
     THROW 51004, N'Phần kiểm tra ở đầu script chưa qua (xem thông báo lỗi phía trên). Sửa lỗi đó rồi chạy lại CẢ file.', 1;
+
+BEGIN TRY
+IF XACT_STATE() <> 1
+    THROW 51006, N'Giao dịch setup không còn hợp lệ. Chạy lại cả file sau khi xử lý lỗi.', 1;
 
 /* 1. Preflight: môi trường đang dùng */
 SELECT N'PREFLIGHT'                       AS Stage,
@@ -98,8 +166,6 @@ SELECT N'PREFLIGHT'                       AS Stage,
        CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(30)) AS ProductVersion,
        CAST(SERVERPROPERTY('Edition') AS nvarchar(60))        AS Edition,
        SYSDATETIME()                      AS RunAt;
-
-BEGIN TRANSACTION;
 
 /* 2. Cấu hình lab và dấu vân tay bảng nguồn */
 IF OBJECT_ID(N'dbo.s02_LabConfig', N'U') IS NULL
@@ -120,7 +186,7 @@ CREATE TABLE dbo.s02_SourceBaseline
 (
     ObjectName  NVARCHAR(60)  NOT NULL CONSTRAINT PK_s02_SourceBaseline PRIMARY KEY,
     RowCnt      BIGINT        NOT NULL,
-    Checksum    BIGINT        NULL
+    Checksum    VARBINARY(32) NOT NULL
 );
 INSERT dbo.s02_SourceBaseline (ObjectName, RowCnt, Checksum)
 SELECT ObjectName, RowCnt, Checksum FROM dbo.s02_vSourceFingerprint;
@@ -286,6 +352,12 @@ IF OBJECT_ID(N'dbo.s02_Answers', N'U') IS NULL
     );
 
 COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    EXEC sys.sp_set_session_context @key = N'FIT4008_Lab02_GroupCode', @value = NULL;
+    THROW;
+END CATCH;
 
 /* 5. Tổng kết để ghi vào nhật ký */
 SELECT N'SANDBOX_READY' AS Stage, t.TableName, t.RowsNow, t.Expected,

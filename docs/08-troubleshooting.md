@@ -2,7 +2,7 @@
 
 # Phần VIII. Xử lý lỗi thường gặp
 
-Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://github.com/TrangLe1912/fit4008_lab0_set_up/blob/main/docs/10-troubleshooting.md) và [của Lab01](https://github.com/TrangLe1912/fit4008_lab1/blob/main/docs/10-troubleshooting.md). Bảng dưới chỉ gồm lỗi riêng của Lab02.
+Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://github.com/TrangLe1912/fit4008_lab0_set_up) và [của Lab01](https://github.com/TrangLe1912/fit4008_lab1/blob/main/docs/10-troubleshooting.md). Bảng dưới chỉ gồm lỗi riêng của Lab02.
 
 ## 28. Lỗi khi chuẩn bị
 
@@ -15,6 +15,7 @@ Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://gith
 | Lỗi 51001 `Chưa có bảng EventPassDB` | Chưa làm Phần 0 | [Phần II §7](02-preparation.md#7-làm-mới-eventpassdb_core) |
 | Lỗi 51002 `Chưa có bảng trung gian` | Chưa chạy `04` | Chạy `database/04_seed_lab02_staging.sql` |
 | Lỗi 51003 `Bảng nguồn không còn ở trạng thái gốc` | Dữ liệu nguồn đã bị sửa | Chạy lại `01` → `02` → `99` → `04`, rồi `s02_1` |
+| Lỗi 51005 / 51006 | Còn giao dịch mở hoặc setup dở dang | Kiểm `@@TRANCOUNT` / `XACT_STATE()` ở cửa sổ đó; rollback nếu cần, rồi chạy lại cả `s02_1` |
 | Lỗi 51004 `Phần kiểm tra ở đầu script chưa qua` | Một lỗi 51000–51003 ở phía trên | Sửa lỗi đó, chạy lại **cả** file |
 
 ## 29. Lỗi khi làm nhiệm vụ
@@ -22,9 +23,11 @@ Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://gith
 | Hiện tượng | Nguyên nhân có thể | Cách xử lý |
 | --- | --- | --- |
 | Lỗi 51200 / 51201 khi chạy self-check | Chưa chạy `s02_1` | Chạy `scripts/s02_1_setup_sandbox.sql` |
+| Lỗi 51310 / 51320 | Cửa sổ B1/B2 còn giao dịch mở | Kết thúc giao dịch hiện có trước khi chạy bài |
+| Lỗi 51321 | B2 không còn trạng thái ban đầu | Lưu minh chứng; reset `s02_1` rồi chạy lại B1 và B2 |
 | K1 FAIL | Đã sửa bảng nguồn hoặc bảng trung gian | Dừng, ghi lại câu lệnh đã chạy. Làm mới: `01` → `02` → `99` → `04` → `s02_1` |
 | K2 `CHƯA NỘP` dù đã chạy khối ghi đáp số | Khối chưa `COMMIT`, hoặc để chuỗi rỗng | Kiểm `RowsInserted` = 10 và `@@TRANCOUNT` = 0 |
-| K3 / K4 FAIL và đã `COMMIT` sai | Sai điều kiện, hoặc chạy lại câu đã chạy | Chạy lại `s02_1` rồi làm lại phần đó |
+| K3 / K4 FAIL và đã `COMMIT` sai | Sai điều kiện, hoặc chạy lại câu đã chạy | Lưu minh chứng; chạy lại `s02_1` rồi làm lại **cả B1 và B2**. Reset xóa kết quả cả hai phần, giữ đáp số A |
 | Msg 547 `The UPDATE statement conflicted with the CHECK constraint` | Câu 3 B1 thiếu lọc `SUCCEEDED` (bẫy cố ý), hoặc ghi trạng thái không hợp lệ | Ghi tên ràng buộc vào minh chứng, `ROLLBACK`, thêm điều kiện lọc |
 | Msg 2627 `Violation of UNIQUE KEY constraint 'UQ_s02_Customers_Email'` | Nhập dòng có email đã có hoặc trùng trong tệp | Kiểm lại lý do 4 và 8 |
 | Msg 2628 `String or binary data would be truncated` | Nhập số điện thoại dài quá 15 ký tự | Kiểm lại lý do 5 |

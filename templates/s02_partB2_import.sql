@@ -1,5 +1,6 @@
 /* =====================================================================
    FIT4008 Lab02 | Phần B2 — Nhập – làm sạch 300 khách qua bảng trung gian
+   GitHub username: … · Repo cá nhân được cấp: …
    Họ tên: …  · MSSV: …  · Lớp: …  · GroupCode: Gxx  · Ngày chạy: …
 
    Nguồn: dbo.Staging_CustomerImport (chỉ ĐỌC, giữ nguyên, không xóa dòng lỗi).
@@ -21,8 +22,20 @@
    Làm sai: chạy lại scripts/s02_1_setup_sandbox.sql (bảng lỗi, log, s02_Customers về nguyên trạng).
    ===================================================================== */
 USE EventPassDB_Core;
-SELECT DB_NAME() AS CurrentDatabase;
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+SELECT DB_NAME() AS CurrentDatabase, SYSDATETIME() AS RunAt;
 GO
+
+IF @@TRANCOUNT <> 0
+    THROW 51320, N'Còn giao dịch mở. Kết thúc giao dịch trước khi làm B2.', 1;
+IF EXISTS (SELECT 1 FROM dbo.s02_ImportErrors)
+   OR EXISTS (SELECT 1 FROM dbo.s02_ImportLog)
+   OR (SELECT COUNT(*) FROM dbo.s02_Customers) <> 800
+    THROW 51321, N'B2 chưa ở trạng thái gốc. Lưu minh chứng rồi reset s02_1 (mất cả kết quả B1).', 1;
+
+BEGIN TRY
+BEGIN TRANSACTION;
 
 /* ① Đếm nguồn */
 -- TODO: SELECT COUNT(*) FROM dbo.Staging_CustomerImport;
@@ -31,6 +44,7 @@ GO
    Gợi ý: một CTE chuẩn hóa (TRIM họ tên; TRIM + LOWER email; đọc ngày bằng TRY_CONVERT theo
    đúng kiểu của từng mẫu: 23 cho yyyy-MM-dd, 103 cho dd/MM/yyyy), rồi CASE theo thứ tự ưu tiên.
    Đừng để SQL Server tự ép kiểu ngày. Lý do 8 làm SAU khi đã ghi lỗi 1–7 và SAU khi chuẩn hóa email. */
+-- Chuẩn hóa chuỗi trống: NULLIF(TRIM(Phone), N''), NULLIF(TRIM(DateOfBirth), N'').
 -- TODO lý do 1–7
 
 -- TODO lý do 8
@@ -45,6 +59,16 @@ GO
 /* ⑤ Cân: nguồn = đã nhập + bị loại (đếm DISTINCT ImportRowID) */
 -- TODO
 
+
+-- TODO: COMMIT chỉ khi đủ các kiểm tra trước/sau, log mới, khách cũ, phép cân.
+-- Lưới an toàn: chưa quyết định hoặc còn TODO thì rollback cả lượt, không lưu bài dở.
+IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+SELECT @@TRANCOUNT AS TranCount, DB_NAME() AS CurrentDatabase, SYSDATETIME() AS RunAt;
 
 /* ⑥ Xuất bảng lỗi ra CSV: chạy SELECT bảng lỗi kèm dữ liệu gốc của dòng đó,
    rồi Save as CSV từ lưới kết quả vào MSSV_lab02/evidence/s02_import_errors.csv */

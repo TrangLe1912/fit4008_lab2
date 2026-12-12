@@ -11,7 +11,7 @@ Quy trình giống Lab01: tạo thư mục `MSSV_lab02/` ở gốc repo cá nhâ
 | `lab_log.md` | Nhận diện, Phần 0, các lần chạy có `BEGIN TRAN`, self-check cuối, exit ticket | 0, B1, B2 |
 | `s02_partA.sql` | 10 truy vấn Phần A và khối ghi đáp số | A |
 | `s02_partA.md` | Dự đoán, kết quả, nhận xét, kết quả K2 | A |
-| `s02_partB1_refund.sql` | 4 câu `UPDATE` có `OUTPUT`, đối chiếu tiền, thử nghiệm câu 3 | B1 |
+| `s02_partB1_refund.sql` | 4 câu `UPDATE` có `OUTPUT`, đối chiếu tiền; thử nghiệm câu 3 là tùy chọn | B1 |
 | `s02_partB2_import.sql` | Bảng lỗi, nhập, phép cân | B2 |
 | `s02_evidence.md` | Minh chứng B1, B2 và self-check | B1, B2 |
 | `group_transfer_card.md` | Safety card v2 cho CSDL đồ án nhóm | B3 |
@@ -74,7 +74,9 @@ git push origin main
 git status
 ```
 
-Chạy lần lượt, xử lý lỗi trước khi chạy lệnh tiếp theo. Không force push. Có thể commit theo từng phần để lưu tiến độ.
+Kiểm `origin` trỏ đúng repo cá nhân trong Organization và nhánh hiện tại là `main` trước khi add/commit/push. Chạy lần lượt, xử lý lỗi trước khi chạy lệnh tiếp theo. Kiểm `git diff --cached --stat` chỉ chứa bài và script setup đã sửa mã nhóm. Không force push. Có thể commit theo từng phần để lưu tiến độ. Nếu Git yêu cầu tên/email, làm theo Lab00; nếu pull/rebase xung đột, ghi lỗi và báo giảng viên khi cần hỗ trợ.
+
+Thảo luận và kiểm tra chéo theo vai; mỗi người tự chạy và hoàn thành toàn bộ 0, A, B1, B2, B3. Không chia bảy file rồi ghép chung, không dùng ảnh hoặc số liệu của bạn thay minh chứng của mình. Card B3 có thể thống nhất thiết kế trong nhóm; từng người ghi đóng góp và diễn giải riêng. Chưa đối chiếu thì ghi “chưa đối chiếu”.
 
 ### 25.3. Xác nhận đã nộp
 
@@ -98,7 +100,7 @@ Chạy lần lượt, xử lý lỗi trước khi chạy lệnh tiếp theo. Kh�
 | Môi trường và an toàn | 22/22 và 9/9 PASS; sandbox đúng database; K1 = PASS; K5 = PASS | 1 |
 | Truy vấn nhiều bảng | A1.1–A1.6 có truy vấn, đúng tối thiểu 5/6; A1.3 đối soát hai cách; giải thích con số phình khi `JOIN` | 2 |
 | R03 và window function | A2 dùng `NOT EXISTS` đủ ba điều kiện; A3.1–A3.3 đúng; có câu đề xuất ROW_NUMBER hay RANK | 1,5 |
-| Sửa theo tập hợp có dấu vết | B1 đủ 4 câu, nghi thức 4 bước, `OUTPUT INTO` log, câu sau lấy nguồn từ log; K3 = PASS; ghi được Msg 547 | 2 |
+| Sửa theo tập hợp có dấu vết | B1 đủ 4 câu, nghi thức 4 bước, `OUTPUT INTO` log, câu sau lấy nguồn từ log; K3 = PASS; giải thích điều kiện lọc trạng thái và cách rollback khi lỗi (thử Msg 547 là tùy chọn) | 2 |
 | Nhập – làm sạch | Bảng lỗi đúng thứ tự ưu tiên, `INSERT … SELECT` + `OUTPUT`, phép cân, CSV bảng lỗi; K4 = PASS | 2 |
 | Chuyển giao | Safety card v2: ≥ 2 thao tác có `OUTPUT` + 1 quy trình nhập – làm sạch, có tiêu chí rollback | 1 |
 | Nhật ký và trung thực bằng chứng | Nhật ký đủ nhận diện, các lần chạy, exit ticket; ghi `UNVERIFIED` khi cần; bài đã push | 0,5 |

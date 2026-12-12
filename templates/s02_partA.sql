@@ -1,5 +1,6 @@
 /* =====================================================================
    FIT4008 Lab02 | Phần A — Truy vấn nhiều bảng, đóng R03, window functions
+   GitHub username: … · Repo cá nhân được cấp: …
    Họ tên: …  · MSSV: …  · Lớp: …  · GroupCode: Gxx
    Ngày chạy: …  · Máy: máy thực hành của tôi (localhost)
 
@@ -9,6 +10,8 @@
    ===================================================================== */
 USE EventPassDB_Core;
 GO
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
 SELECT DB_NAME() AS CurrentDatabase;   -- phải là EventPassDB_Core
 GO
 
@@ -24,7 +27,7 @@ GO
 
 
 /* ---------- A1.3 Tổng tiền hoàn, làm theo HAI cách ----------
-   Cách 1: cộng UnitPrice của chi tiết đơn ứng với các vé VALID suất 6.
+   Cách 1: cộng UnitPrice (mỗi dòng là một vé, không có Quantity) của chi tiết đơn ứng với các vé VALID suất 6.
    Cách 2: cộng Payments.Amount có PaymentStatus = 'SUCCEEDED' của các đơn đó
            (dùng EXISTS hoặc IN, không JOIN thẳng vào Payments). Hai số phải bằng nhau. */
 -- TODO cách 1
@@ -59,7 +62,9 @@ GO
 
 /* ---------- A3.1 Xếp hạng khách suất 6 theo tiền hoàn ----------
    Lọc "top 8" bằng ROW_NUMBER và bằng RANK. Window function không đặt trong WHERE được:
-   tính trong CTE rồi lọc ở ngoài. ORDER BY của ROW_NUMBER phải duy nhất. */
+   tính tổng tiền theo khách trong CTE rồi xếp hạng/lọc ở ngoài.
+   ROW_NUMBER: ORDER BY TienHoan DESC, CustomerID.
+   RANK: chỉ ORDER BY TienHoan DESC để giữ đồng hạng. */
 -- TODO
 
 
@@ -82,6 +87,9 @@ GO
    trong ngoặc. Dấu chấm/phẩy phân cách hàng nghìn được bỏ qua khi chấm.
    Sửa lại và chạy lại khối này bao nhiêu lần cũng được.
    ===================================================================== */
+IF @@TRANCOUNT <> 0
+    THROW 51300, N'Còn giao dịch mở. Kết thúc giao dịch trước khi ghi đáp số.', 1;
+BEGIN TRY
 BEGIN TRANSACTION;
 
 DELETE FROM dbo.s02_Answers;
@@ -98,6 +106,15 @@ INSERT INTO dbo.s02_Answers (QuestionID, Answer) VALUES
     ('A3.2', N''),   -- SoDon;LuyKe
     ('A3.3', N'');   -- SoDonMax;CustomerID;SoKhach
 
-SELECT @@ROWCOUNT AS RowsInserted;   -- phải là 10
+DECLARE @RowsInserted INT = @@ROWCOUNT;
+IF @RowsInserted <> 10
+    THROW 51301, N'Khối ghi đáp số phải có đủ 10 câu.', 1;
 COMMIT TRANSACTION;
+SELECT @RowsInserted AS RowsInserted, @@TRANCOUNT AS TranCount,
+       DB_NAME() AS CurrentDatabase, SYSDATETIME() AS RunAt;
+END TRY
+BEGIN CATCH
+    IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
 GO

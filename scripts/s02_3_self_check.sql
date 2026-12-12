@@ -3,8 +3,8 @@
    Dùng ở: sau mỗi phần (A, B1, B2) và bất cứ lúc nào bạn muốn biết
    sandbox đang ở trạng thái nào. Chỉ ĐỌC, không sửa gì.
 
-   K1  Bảng nguồn (Tickets, OrderItems, Payments, Orders, Customers,
-       SessionSeats, Staging_CustomerImport) không bị thay đổi kể từ s02_1.
+   K1  Đủ 14 bảng nguồn và Staging_CustomerImport không đổi kể từ s02_1
+       (SHA-256 dữ liệu đầy đủ cột, thứ tự theo khóa chính).
    K2  Phần A: đáp số bạn ghi trong dbo.s02_Answers (so bằng mã băm,
        script không chứa đáp số dạng đọc được).
    K3  Phần B1: bốn câu cập nhật theo tập hợp trên s02_* và bốn bảng log.
@@ -33,14 +33,14 @@ IF @GroupCode IS NULL
     THROW 51201, N'Chưa có mã nhóm. Chạy scripts/s02_1_setup_sandbox.sql trước.', 1;
 
 /* ================= K1: bảng nguồn ================= */
-DECLARE @SrcDiff INT, @SrcList NVARCHAR(400);
+DECLARE @SrcDiff INT, @SrcList NVARCHAR(MAX);
 
 SELECT @SrcDiff = COUNT(*),
-       @SrcList = STRING_AGG(COALESCE(v.ObjectName, b.ObjectName), N', ')
+       @SrcList = STRING_AGG(CAST(COALESCE(v.ObjectName, b.ObjectName) AS NVARCHAR(MAX)), N', ')
 FROM dbo.s02_SourceBaseline AS b
 FULL JOIN dbo.s02_vSourceFingerprint AS v ON v.ObjectName = b.ObjectName
 WHERE b.ObjectName IS NULL OR v.ObjectName IS NULL
-   OR b.RowCnt <> v.RowCnt OR ISNULL(b.Checksum, 0) <> ISNULL(v.Checksum, 0);
+   OR b.RowCnt <> v.RowCnt OR b.Checksum <> v.Checksum;
 
 /* ================= K2: Phần A ================= */
 DECLARE @A TABLE (QuestionID VARCHAR(10) PRIMARY KEY, Description NVARCHAR(200),
@@ -98,6 +98,8 @@ INSERT @Log SELECT 'B1.2', OrderItemID, TrangThaiCu, TrangThaiMoi FROM dbo.s02_R
 INSERT @Log SELECT 'B1.3', PaymentID,   TrangThaiCu, TrangThaiMoi FROM dbo.s02_RefundLog_Payments;
 INSERT @Log SELECT 'B1.4', OrderID,     TrangThaiCu, TrangThaiMoi FROM dbo.s02_RefundLog_Orders;
 
+/* Mọi cột ngoài trạng thái phải giữ nguyên; phát hiện cả thêm/xóa/đổi ID. */
+DECLARE @B1Payload TABLE (Step VARCHAR(5) PRIMARY KEY, BadRows INT);
 DECLARE @B1 TABLE (Step VARCHAR(5), TableName NVARCHAR(60), OldS VARCHAR(10), NewS VARCHAR(10),
                    ExpectedRows INT, ExpectedHash VARBINARY(32), RowDiff INT);
 INSERT @B1 VALUES
@@ -110,6 +112,31 @@ INSERT @B1 VALUES
     ('B1.4', N's02_Orders',     'PAID',      'REFUNDED',  263, 0x876F9312571A51FF90956D0DF01FA9285AAA65D615A3F7A9D80E13FB748EA116,
         (SELECT COUNT(*) FROM dbo.s02_Orders)     - (SELECT COUNT(*) FROM dbo.Orders));
 
+INSERT @B1Payload
+SELECT 'B1.1',
+       (SELECT COUNT(*) FROM (SELECT TicketID, OrderItemID, SessionSeatID, CONVERT(VARBINARY(MAX), TicketCode) AS TicketCode, IssuedAt FROM dbo.s02_Tickets
+        EXCEPT SELECT TicketID, OrderItemID, SessionSeatID, CONVERT(VARBINARY(MAX), TicketCode) AS TicketCode, IssuedAt FROM dbo.Tickets) AS a)
+     + (SELECT COUNT(*) FROM (SELECT TicketID, OrderItemID, SessionSeatID, CONVERT(VARBINARY(MAX), TicketCode) AS TicketCode, IssuedAt FROM dbo.Tickets
+        EXCEPT SELECT TicketID, OrderItemID, SessionSeatID, CONVERT(VARBINARY(MAX), TicketCode) AS TicketCode, IssuedAt FROM dbo.s02_Tickets) AS b);
+INSERT @B1Payload
+SELECT 'B1.2',
+       (SELECT COUNT(*) FROM (SELECT OrderItemID, OrderID, SessionSeatID, UnitPrice FROM dbo.s02_OrderItems
+        EXCEPT SELECT OrderItemID, OrderID, SessionSeatID, UnitPrice FROM dbo.OrderItems) AS a)
+     + (SELECT COUNT(*) FROM (SELECT OrderItemID, OrderID, SessionSeatID, UnitPrice FROM dbo.OrderItems
+        EXCEPT SELECT OrderItemID, OrderID, SessionSeatID, UnitPrice FROM dbo.s02_OrderItems) AS b);
+INSERT @B1Payload
+SELECT 'B1.3',
+       (SELECT COUNT(*) FROM (SELECT PaymentID, OrderID, Amount, CONVERT(VARBINARY(MAX), PaymentMethod) AS PaymentMethod, PaidAt, CONVERT(VARBINARY(MAX), TransactionRef) AS TransactionRef, CONVERT(VARBINARY(MAX), CardLast4) AS CardLast4 FROM dbo.s02_Payments
+        EXCEPT SELECT PaymentID, OrderID, Amount, CONVERT(VARBINARY(MAX), PaymentMethod) AS PaymentMethod, PaidAt, CONVERT(VARBINARY(MAX), TransactionRef) AS TransactionRef, CONVERT(VARBINARY(MAX), CardLast4) AS CardLast4 FROM dbo.Payments) AS a)
+     + (SELECT COUNT(*) FROM (SELECT PaymentID, OrderID, Amount, CONVERT(VARBINARY(MAX), PaymentMethod) AS PaymentMethod, PaidAt, CONVERT(VARBINARY(MAX), TransactionRef) AS TransactionRef, CONVERT(VARBINARY(MAX), CardLast4) AS CardLast4 FROM dbo.Payments
+        EXCEPT SELECT PaymentID, OrderID, Amount, CONVERT(VARBINARY(MAX), PaymentMethod) AS PaymentMethod, PaidAt, CONVERT(VARBINARY(MAX), TransactionRef) AS TransactionRef, CONVERT(VARBINARY(MAX), CardLast4) AS CardLast4 FROM dbo.s02_Payments) AS b);
+INSERT @B1Payload
+SELECT 'B1.4',
+       (SELECT COUNT(*) FROM (SELECT OrderID, CustomerID, CreatedAt FROM dbo.s02_Orders
+        EXCEPT SELECT OrderID, CustomerID, CreatedAt FROM dbo.Orders) AS a)
+     + (SELECT COUNT(*) FROM (SELECT OrderID, CustomerID, CreatedAt FROM dbo.Orders
+        EXCEPT SELECT OrderID, CustomerID, CreatedAt FROM dbo.s02_Orders) AS b);
+
 DECLARE @B1R TABLE (Step VARCHAR(5), TableName NVARCHAR(60), Change NVARCHAR(40), ExpectedRows INT,
                     ChangedRows INT, LogRows INT, State NVARCHAR(20), WhatToDo NVARCHAR(300));
 INSERT @B1R (Step, TableName, Change, ExpectedRows, ChangedRows, LogRows, State, WhatToDo)
@@ -121,6 +148,7 @@ SELECT e.Step, e.TableName, CONCAT(e.OldS, N' → ', e.NewS), e.ExpectedRows, c.
             ELSE CONCAT(x.Reason, N' Chạy lại s02_1 để làm mới sandbox rồi làm lại B1 từ câu đầu.')
        END
 FROM @B1 AS e
+JOIN @B1Payload AS payload ON payload.Step = e.Step
 OUTER APPLY (SELECT COUNT(*) AS Changed,
                     SUM(CASE WHEN y.OldS = e.OldS AND y.NewS = e.NewS THEN 0 ELSE 1 END) AS WrongPair,
                     HASHBYTES('SHA2_256', STRING_AGG(CAST(y.ID AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY y.ID)) AS IdHash
@@ -132,14 +160,14 @@ OUTER APPLY (SELECT HASHBYTES('SHA2_256', STRING_AGG(CAST(z.ID AS VARCHAR(MAX)),
              FROM (SELECT DISTINCT y.ID FROM @Log AS y WHERE y.Step = e.Step AND y.ID IS NOT NULL) AS z) AS h
 CROSS APPLY (SELECT
        CASE
-           WHEN e.RowDiff = 0 AND c.Changed = 0 AND l.LogRows = 0 THEN N'CHƯA LÀM'
-           WHEN e.RowDiff = 0 AND c.Changed = e.ExpectedRows AND ISNULL(c.WrongPair, 0) = 0 AND c.IdHash = e.ExpectedHash
+           WHEN payload.BadRows = 0 AND e.RowDiff = 0 AND c.Changed = 0 AND l.LogRows = 0 THEN N'CHƯA LÀM'
+           WHEN payload.BadRows = 0 AND e.RowDiff = 0 AND c.Changed = e.ExpectedRows AND ISNULL(c.WrongPair, 0) = 0 AND c.IdHash = e.ExpectedHash
                 AND l.LogRows = e.ExpectedRows AND l.LogDistinct = e.ExpectedRows AND ISNULL(l.LogBadPair, 0) = 0
                 AND h.LogHash = e.ExpectedHash THEN N'PASS'
            ELSE N'FAIL'
        END AS State,
        CASE
-           WHEN e.RowDiff <> 0 THEN N'Bảng s02 bị thêm hoặc xóa dòng (B1 chỉ được UPDATE).'
+           WHEN payload.BadRows > 0 OR e.RowDiff <> 0 THEN N'Bảng s02 bị thêm/xóa dòng hoặc sửa cột ngoài trạng thái (B1 chỉ đổi trạng thái).'
            WHEN c.Changed > 0 AND l.LogRows = 0 THEN N'Đã đổi dữ liệu nhưng log trống: câu UPDATE thiếu OUTPUT … INTO.'
            WHEN c.Changed <> e.ExpectedRows THEN CONCAT(N'Đổi ', c.Changed, N' dòng, kỳ vọng ', e.ExpectedRows,
                 N': xem lại điều kiện lọc (trạng thái cũ, nguồn lấy từ log của câu trước).')
@@ -152,9 +180,21 @@ DECLARE @MoneyOI DECIMAL(14,0) = (SELECT SUM(oi.UnitPrice) FROM dbo.s02_RefundLo
                                   JOIN dbo.OrderItems AS oi ON oi.OrderItemID = r.OrderItemID);
 DECLARE @MoneyPay DECIMAL(14,0) = (SELECT SUM(p.Amount) FROM dbo.s02_RefundLog_Payments AS r
                                    JOIN dbo.Payments AS p ON p.PaymentID = r.PaymentID);
+DECLARE @BadLogPayload INT =
+    (SELECT COUNT(*) FROM dbo.s02_RefundLog_Tickets AS l
+     LEFT JOIN dbo.Tickets AS t ON t.TicketID = l.TicketID
+     WHERE t.TicketID IS NULL OR l.OrderItemID IS NULL OR l.OrderItemID <> t.OrderItemID)
+  + (SELECT COUNT(*) FROM dbo.s02_RefundLog_OrderItems AS l
+     LEFT JOIN dbo.OrderItems AS i ON i.OrderItemID = l.OrderItemID
+     WHERE i.OrderItemID IS NULL OR l.OrderID IS NULL OR l.OrderID <> i.OrderID
+        OR l.UnitPrice IS NULL OR l.UnitPrice <> i.UnitPrice)
+  + (SELECT COUNT(*) FROM dbo.s02_RefundLog_Payments AS l
+     LEFT JOIN dbo.Payments AS p ON p.PaymentID = l.PaymentID
+     WHERE p.PaymentID IS NULL OR l.OrderID IS NULL OR l.OrderID <> p.OrderID
+        OR l.Amount IS NULL OR l.Amount <> p.Amount);
 DECLARE @MoneyState NVARCHAR(20) =
     CASE WHEN @MoneyOI IS NULL AND @MoneyPay IS NULL THEN N'CHƯA LÀM'
-         WHEN @MoneyOI = 786740000 AND @MoneyPay = 786740000 THEN N'PASS'
+         WHEN @MoneyOI = 786740000 AND @MoneyPay = 786740000 AND @BadLogPayload = 0 THEN N'PASS'
          ELSE N'FAIL' END;
 
 INSERT @B1R (Step, TableName, Change, ExpectedRows, ChangedRows, LogRows, State, WhatToDo)
@@ -163,7 +203,7 @@ VALUES ('B1.5', N'Đối chiếu tiền từ log', N'log chi tiết đơn = log 
              WHEN N'CHƯA LÀM' THEN N'Chưa có log chi tiết đơn / log thanh toán.'
              ELSE CONCAT(N'Tiền theo log chi tiết đơn = ', FORMAT(ISNULL(@MoneyOI, 0), N'N0'),
                          N'; theo log thanh toán = ', FORMAT(ISNULL(@MoneyPay, 0), N'N0'),
-                         N'. Hai số phải bằng nhau và bằng tiền hoàn ở Phần A.') END);
+                         N'. Hai số phải bằng nhau và bằng tiền hoàn ở Phần A; kiểm cả OrderID, OrderItemID và số tiền ghi trong log.') END);
 
 DECLARE @B1_Pass INT = (SELECT COUNT(*) FROM @B1R WHERE State = N'PASS');
 DECLARE @B1_NotYet INT = (SELECT COUNT(*) FROM @B1R WHERE State = N'CHƯA LÀM');
@@ -191,9 +231,17 @@ DECLARE @NewCustomers INT = (SELECT COUNT(*) FROM dbo.s02_Customers WHERE Custom
 DECLARE @LogNotMatch INT = (SELECT COUNT(*) FROM dbo.s02_ImportLog AS l
                             WHERE NOT EXISTS (SELECT 1 FROM dbo.s02_Customers AS c
                                               WHERE c.CustomerID = l.CustomerID AND c.Email = l.Email AND c.CustomerID > 800));
-DECLARE @OldChanged INT = (SELECT COUNT(*) FROM dbo.Customers AS src
-                           LEFT JOIN dbo.s02_Customers AS c ON c.CustomerID = src.CustomerID
-                           WHERE c.CustomerID IS NULL OR c.Email <> src.Email);
+DECLARE @OldChanged INT = (SELECT COUNT(*) FROM
+    (SELECT CustomerID, CONVERT(VARBINARY(MAX), FullName) AS FullName, CONVERT(VARBINARY(MAX), Email) AS Email, CONVERT(VARBINARY(MAX), Phone) AS Phone, DateOfBirth, CreatedAt FROM dbo.Customers
+     EXCEPT SELECT CustomerID, CONVERT(VARBINARY(MAX), FullName) AS FullName, CONVERT(VARBINARY(MAX), Email) AS Email, CONVERT(VARBINARY(MAX), Phone) AS Phone, DateOfBirth, CreatedAt FROM dbo.s02_Customers) AS changed);
+DECLARE @ImportLogDistinct INT = (SELECT COUNT(DISTINCT CustomerID) FROM dbo.s02_ImportLog);
+DECLARE @NewNameMismatch INT =
+    (SELECT COUNT(*) FROM dbo.s02_Customers AS c WHERE c.CustomerID > 800
+     AND NOT EXISTS
+         (SELECT 1 FROM dbo.Staging_CustomerImport AS st
+          WHERE LOWER(TRIM(st.Email)) = c.Email
+            AND NOT EXISTS (SELECT 1 FROM dbo.s02_ImportErrors AS e WHERE e.ImportRowID = st.ImportRowID)
+            AND CONVERT(VARBINARY(MAX), TRIM(st.FullName)) = CONVERT(VARBINARY(MAX), c.FullName)));
 DECLARE @DirtyName INT = (SELECT COUNT(*) FROM dbo.s02_Customers
                           WHERE CustomerID > 800 AND (FullName <> LTRIM(RTRIM(FullName)) OR LTRIM(RTRIM(FullName)) = N''
                                 OR DATALENGTH(FullName) <> DATALENGTH(LTRIM(RTRIM(FullName)))));
@@ -232,24 +280,26 @@ INSERT @B2R (SortNo, Item, Expected, Observed, State, WhatToDo) VALUES
              ELSE N'Một dòng chỉ ghi một lý do (lý do đứng trước trong thứ tự ưu tiên). Xóa bảng lỗi bằng cách chạy lại s02_1.' END),
     (10, N'Nhập: ImportLog · Customers · khách mới', CONCAT(195, N' · ', 800 + 195, N' · ', 195),
         CONCAT(@ImportLogRows, N' · ', @CustomersNow, N' · ', @NewCustomers),
-        CASE WHEN @ImportLogRows = 0 AND @NewCustomers = 0 THEN N'CHƯA LÀM'
+        CASE WHEN @OldChanged > 0 THEN N'FAIL'
+             WHEN @ImportLogRows = 0 AND @NewCustomers = 0 THEN N'CHƯA LÀM'
              WHEN @ImportLogRows = 195 AND @CustomersNow = 800 + 195 AND @NewCustomers = 195
-                  AND @LogNotMatch = 0 AND @OldChanged = 0 THEN N'PASS' ELSE N'FAIL' END,
-        CASE WHEN @ImportLogRows = 0 AND @NewCustomers = 0 THEN N'Chưa nhập dòng nào.'
+                  AND @LogNotMatch = 0 AND @ImportLogDistinct = 195 AND @OldChanged = 0 THEN N'PASS' ELSE N'FAIL' END,
+        CASE WHEN @OldChanged > 0 THEN N'Khách cũ đã bị sửa/xóa; chạy lại s02_1.'
+             WHEN @ImportLogRows = 0 AND @NewCustomers = 0 THEN N'Chưa nhập dòng nào.'
              WHEN @ImportLogRows = 195 AND @CustomersNow = 800 + 195 AND @NewCustomers = 195
-                  AND @LogNotMatch = 0 AND @OldChanged = 0 THEN N'—'
+                  AND @LogNotMatch = 0 AND @ImportLogDistinct = 195 AND @OldChanged = 0 THEN N'—'
              WHEN @OldChanged > 0 THEN N'800 khách cũ trong s02_Customers đã bị sửa/xóa. Chạy lại s02_1.'
              WHEN @NewCustomers > 0 AND @ImportLogRows = 0 THEN N'Đã nhập nhưng log trống: câu INSERT thiếu OUTPUT … INTO s02_ImportLog.'
-             WHEN @LogNotMatch > 0 THEN N'Log nhập không khớp khách mới (CustomerID/Email).'
+             WHEN @LogNotMatch > 0 OR @ImportLogDistinct <> @ImportLogRows THEN N'Log nhập không khớp hoặc lặp khách mới (CustomerID/Email).'
              ELSE N'Số dòng nhập lệch kỳ vọng. Chạy lại s02_1 rồi làm lại B2 từ đầu.' END),
     (11, N'Dữ liệu đã làm sạch (email, ngày sinh, SĐT, họ tên)', N'khớp · 0 họ tên bẩn',
         CONCAT(CASE WHEN @NewFp = 0x5B3F149826C4A9E6017A153D4D4FC8A7DCC709A31D5EAED06843D13DDC5A6295 THEN N'khớp' WHEN @NewFp IS NULL THEN N'chưa có' ELSE N'lệch' END,
                N' · ', @DirtyName, N' họ tên bẩn'),
         CASE WHEN @NewCustomers = 0 THEN N'CHƯA LÀM'
-             WHEN @NewFp = 0x5B3F149826C4A9E6017A153D4D4FC8A7DCC709A31D5EAED06843D13DDC5A6295 AND @DirtyName = 0 THEN N'PASS' ELSE N'FAIL' END,
+             WHEN @NewFp = 0x5B3F149826C4A9E6017A153D4D4FC8A7DCC709A31D5EAED06843D13DDC5A6295 AND @DirtyName = 0 AND @NewNameMismatch = 0 THEN N'PASS' ELSE N'FAIL' END,
         CASE WHEN @NewCustomers = 0 THEN N'Chưa nhập dòng nào.'
-             WHEN @NewFp = 0x5B3F149826C4A9E6017A153D4D4FC8A7DCC709A31D5EAED06843D13DDC5A6295 AND @DirtyName = 0 THEN N'—'
-             WHEN @DirtyName > 0 THEN N'Có họ tên chưa TRIM hoặc rỗng.'
+             WHEN @NewFp = 0x5B3F149826C4A9E6017A153D4D4FC8A7DCC709A31D5EAED06843D13DDC5A6295 AND @DirtyName = 0 AND @NewNameMismatch = 0 THEN N'—'
+             WHEN @DirtyName > 0 OR @NewNameMismatch > 0 THEN N'Họ tên chưa TRIM, rỗng hoặc không khớp dòng nguồn hợp lệ.'
              ELSE N'Email/ngày sinh/SĐT đã nhập khác kỳ vọng: email phải TRIM + LOWER; ngày dd/MM/yyyy đọc theo kiểu 103; giữ NULL khi trống.' END),
     (12, N'Phép cân: nguồn = đã nhập + bị loại', CONCAT(@StagingRows, N' = ', 195, N' + ', 105),
         CONCAT(@StagingRows, N' = ', @ImportLogRows, N' + ', @ErrDistinct),
@@ -267,7 +317,7 @@ DECLARE @B2_NotYet INT = (SELECT COUNT(*) FROM @B2R WHERE State = N'CHƯA LÀM')
 SELECT CheckID, Description, Observed, Result, WhatToDo
 FROM (VALUES
     (N'K1', N'Bảng nguồn không đổi so với lúc chạy s02_1',
-         CASE WHEN @SrcDiff = 0 THEN N'7/7 bảng khớp' ELSE CONCAT(N'lệch: ', @SrcList) END,
+         CASE WHEN @SrcDiff = 0 THEN N'15/15 bảng khớp' ELSE CONCAT(N'lệch: ', @SrcList) END,
          CASE WHEN @SrcDiff = 0 THEN N'PASS' ELSE N'FAIL' END,
          CASE WHEN @SrcDiff = 0 THEN N'—'
               ELSE N'Bảng nguồn đã bị sửa (Lab02 chỉ DML trên s02_*). Dừng lại, ghi vào nhật ký, báo giảng viên; dựng lại bằng database/01 → 02 → 99 → 04 rồi s02_1.' END),

@@ -1,6 +1,6 @@
 # Lab02 – T-SQL nâng cao: truy vấn nhiều bảng, sửa theo tập hợp có dấu vết, nhập – làm sạch
 
-Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 · v0.1 (bản dựng thử, chưa chạy trên SQL Server)
+Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 · v0.2 (đã rà soát; trạng thái kiểm thử SQL Server xem [nhật ký kiểm tra](docs/10-review-and-validation.md))
 
 Dành cho lớp **CNTT 19-03** và **KHMT-HTTT 19-01**. Như Lab01: thảo luận theo nhóm 2-4 người (Operator, Verifier, Scribe), **thực hành và nộp bài cá nhân: mỗi sinh viên một repo**.
 
@@ -12,8 +12,8 @@ Làm trên **đúng máy Windows x64 đã dùng cho Lab00 và Lab01**, kết n�
 
 | Phần | Việc | Khi nào |
 | --- | --- | --- |
-| [Phần 0. Chuẩn bị](docs/02-preparation.md) | Làm mới `EventPassDB_Core` (01 → 02 → 99), nạp bảng trung gian (04: 9/9 PASS), chạy `s02_1_setup_sandbox.sql` | Nhịp 1, chạy trong lúc nghe chuyện |
-| [A. Truy vấn](docs/03-part-a.md) | A1 nhiều bảng (6 câu) · A2 đóng R03 · A3 window function; ghi đáp số vào `s02_Answers`, tự kiểm | Nhịp 4 |
+| [Phần 0. Chuẩn bị](docs/02-preparation.md) | Kiểm tra CSDL Lab01 (99: 22/22 PASS), nạp bảng trung gian (04: 9/9 PASS); chỉ dựng lại nguồn khi cần | Trước buổi học; tạo sandbox ở Nhịp 2 sau khi chốt dự đoán |
+| [A. Truy vấn](docs/03-part-a.md) | A1 nhiều bảng (6 câu) · A2 kiểm tra khóa ngoại ghép (R03) · A3 window function; ghi đáp số vào `s02_Answers`, tự kiểm | Nhịp 4 |
 | [B1. Hoàn vé suất 6](docs/04-part-b1-refund.md) | 4 câu `UPDATE` theo tập hợp, nghi thức 4 bước, `OUTPUT INTO` log | Nhịp 6 |
 | [B2. Nhập – làm sạch](docs/05-part-b2-import.md) | Bảng lỗi theo 8 lý do, `INSERT … SELECT` + `OUTPUT`, phép cân nguồn = hợp lệ + bị loại | Nhịp 6 |
 | [B3. Chuyển giao](docs/06-part-b3-transfer.md) | Safety card v2 cho CSDL đồ án của nhóm | Nhịp 6, hoàn thiện ở nhà |
@@ -39,7 +39,7 @@ Kiểm tra `origin` trỏ đến **repo cá nhân được cấp**, rồi mở t
 
 Quy trình: **Nhận repo → clone → làm bài → git add → git commit → git push → kiểm tra bài trên GitHub**. Xem [hướng dẫn nộp bài](docs/07-submission.md).
 
-Trong mỗi lượt hoạt động: **tự dự đoán → thảo luận nhóm → tự chạy → đối chiếu**. Mỗi sinh viên tự hoàn thành Phần 0, A, B1, B2, B3. `GroupCode` chỉ là nhãn sandbox trên SQL Server cục bộ, không phải tên repo hay mã người nộp.
+Trong mỗi lượt hoạt động: **tự dự đoán → thảo luận nhóm → tự chạy → đối chiếu**. Ghi riêng dự đoán ban đầu, kết luận nhóm và kết quả tự kiểm chứng; giữ lại dự đoán kể cả khi sai. Mỗi sinh viên tự hoàn thành Phần 0, A, B1, B2, B3. `GroupCode` chỉ là nhãn sandbox trên SQL Server cục bộ, không phải tên repo hay mã người nộp. Ghi họ tên, MSSV, lớp, GitHub username và link repo cá nhân trong các mẫu; không nộp thay bạn cùng nhóm. Repo `TrangLe1912/fit4008_lab2` là nguồn học liệu; bài nộp nằm trong repo cá nhân được cấp trong Organization của lớp.
 
 ## Cấu trúc
 
@@ -56,6 +56,6 @@ Không có `s02_2`: Lab02 không có script tái hiện sự cố; số thứ t�
 
 Mỗi sinh viên nộp thư mục `MSSV_lab02/` bằng **commit và push lên nhánh `main` của repo cá nhân**, theo [hướng dẫn nộp bài](docs/07-submission.md). Tự kiểm bằng [checklist](templates/checklist.md). Gặp lỗi: xem [xử lý lỗi](docs/08-troubleshooting.md); chưa xử lý được thì báo giảng viên trạng thái **CẦN HỖ TRỢ** kèm thông báo lỗi.
 
-[Các bảng sandbox `s02_*`](docs/09-sandbox-objects.md) · [Sơ đồ bảng EventPassDB](https://github.com/TrangLe1912/fit4008_lab1/blob/main/docs/11-eventpass-schema.md) · [Lịch sử thay đổi](CHANGELOG.md)
+[Nghi thức 4 bước có OUTPUT](docs/04-part-b1-refund.md#17-nghi-thức-4-bước-có-output) · [Các bảng sandbox `s02_*`](docs/09-sandbox-objects.md) · [Sơ đồ bảng EventPassDB](https://github.com/TrangLe1912/fit4008_lab1/blob/main/docs/11-eventpass-schema.md) · [Lịch sử thay đổi](CHANGELOG.md)
 
 Toàn bộ dữ liệu EventPassDB và bảng trung gian là dữ liệu **giả** (email `@example.com`, số điện thoại đầu `000`). Không đưa dữ liệu nghiệp vụ thật, mật khẩu hay thông tin kết nối riêng vào bài nộp hoặc GitHub.

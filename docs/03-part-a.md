@@ -13,11 +13,13 @@ Viết truy vấn trong `MSSV_lab02/s02_partA.sql`, ghi dự đoán và kết qu
 | A1.3 | Tổng tiền hoàn, tính **hai cách** rồi đối soát: từ vé/chi tiết đơn và từ `Payments` `SUCCEEDED` | `SoTien` |
 | A1.4 | Khách suất 6 có vé `VALID` ở suất khác (`EXISTS`); riêng suất 7 | `SuatKhac;Suat7` |
 | A1.5 | Khách chưa có đơn nào (`NOT EXISTS`) | `SoKhach` |
-| A1.6 | Đơn suất 6 có hơn một lần thanh toán; số dòng khi `JOIN` thẳng `Payments` | `SoDon;SoDongJoin` |
+| A1.6 | Trong tập đơn có vé `VALID` suất 6: đếm đơn có hơn một bản ghi `Payments` (mọi trạng thái); đếm dòng khi nối các vé `VALID` suất 6 → chi tiết đơn → **mọi** bản ghi `Payments` của đơn | `SoDon;SoDongJoin` |
 
 Gợi ý: nối `TicketTypes` theo cả `TicketTypeID` và `EventID`; đếm đơn, khách bằng `COUNT(DISTINCT …)`. A1.3 cách thứ hai không `JOIN` thẳng `Payments` vào chi tiết đơn; A1.6 giải thích vì sao cách `JOIN` thẳng cho số sai (quy tắc 4).
 
-## 12. A2 — Đóng R03
+## 12. A2 — Kiểm tra khóa ngoại ghép (R03)
+
+R03 là rủi ro ghế bị gắn sai suất, địa điểm hoặc sự kiện; các khóa ngoại ghép của Lab01 bảo vệ quan hệ này.
 
 Viết truy vấn `NOT EXISTS` phát hiện dòng `SessionSeats` lệch ở **một trong ba** điều kiện: bộ suất–sự kiện–địa điểm không có trong `EventSessions`; ghế không thuộc địa điểm của suất; hạng vé không thuộc sự kiện của suất. Chạy cùng truy vấn trên `dbo.SessionSeats` và `dbo.s02_SessionSeats_NoFK` (bảng sao không có composite FK, có dòng sai cài sẵn). Ghi `Core;NoFK`, rồi giải thích vì sao bảng gốc sạch.
 
@@ -29,7 +31,9 @@ Viết truy vấn `NOT EXISTS` phát hiện dòng `SessionSeats` lệch ở **m�
 | A3.2 | Lũy kế quỹ hoàn 300 triệu theo thứ tự mua (`SUM() OVER (ORDER BY CreatedAt, OrderID ROWS UNBOUNDED PRECEDING)`): bao nhiêu đơn được hoàn đủ | `SoDon;LuyKe` |
 | A3.3 | `ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY CreatedAt, OrderID)` trên **toàn bộ** `dbo.Orders` | `SoDonMax;CustomerID;SoKhach` |
 
-Window function được tính sau `WHERE`: muốn lọc theo hạng, bọc trong CTE rồi lọc ở câu ngoài. Thêm `OrderID` vào `ORDER BY` để thứ tự là duy nhất.
+Window function được tính sau `WHERE`: muốn lọc theo hạng, bọc trong CTE rồi lọc ở câu ngoài. A3.1: cộng tiền hoàn **theo khách** trước khi xếp hạng. Dùng `ROW_NUMBER() OVER (ORDER BY TienHoan DESC, CustomerID)` để chọn đúng 8 người; dùng `RANK() OVER (ORDER BY TienHoan DESC)` để giữ đồng hạng theo tiền. Không thêm `CustomerID` vào `RANK`, vì khi đó người cùng tiền sẽ không còn đồng hạng.
+
+A3.2: chỉ xét các đơn có vé `VALID` suất 6, cộng tiền hoàn theo đơn trước khi tính lũy kế; hoàn theo thứ tự `CreatedAt, OrderID`, dừng ở đơn đầu tiên vượt quỹ, không bỏ qua đơn lớn để chọn đơn sau. A3.3 xét toàn bộ `Orders`.
 
 Tự học, không chấm: báo cáo cho ban tổ chức theo hạng vé (số vé, số khách, tiền hoàn, số khách đã có vé suất 7).
 
@@ -49,6 +53,6 @@ Chạy cả file `scripts/s02_3_self_check.sql` (chỉ đọc) sau mỗi phần.
 | K4 | B2: số dòng theo từng lý do, đúng tập dòng, dữ liệu đã nhập, phép cân |
 | K5 | `@@TRANCOUNT` = 0 |
 
-Các bảng chi tiết sau đó cho biết câu nào `CHƯA ĐÚNG` và gợi ý cần làm. Self-check so đáp số bằng mã băm, nên chỉ báo đúng hoặc chưa đúng, không cho biết đáp án. Dán kết quả K2 vào `s02_partA.md`.
+Các bảng chi tiết sau đó cho biết câu nào `CHƯA ĐÚNG` và gợi ý cần làm. Self-check so đáp số bằng mã băm và báo đúng hoặc chưa đúng. Đây là công cụ phản hồi; điểm còn dựa trên truy vấn, giải thích và minh chứng tự chạy, không chỉ chuỗi đáp số. K3/K4 báo `CHƯA LÀM` khi chưa thực hiện B1/B2 là bình thường. K5 chỉ phản ánh kết nối đang chạy self-check; vẫn kiểm tra `@@TRANCOUNT` ở từng cửa sổ đã DML. Dán kết quả K2 vào `s02_partA.md`.
 
 [Tiếp: Phần IV. Hoàn vé suất 6 (B1)](04-part-b1-refund.md)

@@ -21,7 +21,7 @@ Truy vấn nằm trong `s02_partA.sql`. Ở đây ghi dự đoán, kết quả t
 
 Ở A1.4: cách JOIN cho bao nhiêu dòng, cách `EXISTS` cho bao nhiêu khách, và vì sao khác nhau: …
 
-## A2. Đóng rủi ro R03
+## A2. Kiểm tra khóa ngoại ghép (R03)
 
 | Bảng | Số dòng lệch | Dòng nào (SessionSeatID) và lệch kiểu gì |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Vì sao bảng gốc ra con số đó mà bản sao thì không? Ràng buộc n�
 | A3.2 Quỹ 300 triệu: số đơn · lũy kế | | | |
 | A3.3 Số đơn nhiều nhất · khách · số khách ≥ 2 đơn | | | |
 
-Ở A3.1, nếu Mây Trắng chỉ có 8 suất quà, tôi đề xuất dùng `ROW_NUMBER` hay `RANK`, vì sao (một câu): …
+Ở A3.1, nếu ban tổ chức chỉ ưu tiên được 8 khách, tôi đề xuất dùng `ROW_NUMBER` hay `RANK`, vì sao (một câu): …
 
 Ở A3.2, đề xuất của tôi với quỹ 300 triệu (một câu): …
 
