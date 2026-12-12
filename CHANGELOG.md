@@ -2,6 +2,8 @@
 
 ## 0.2.1 – Xác minh đầy đủ A/B1/B2 (12/12/2026)
 
+- Chốt hướng dẫn: dùng đúng `PaymentStatus` trong thử nghiệm thanh toán; phân biệt khóa dòng staging `ImportRowID INT` với bốn cột khách hàng dạng chuỗi.
+
 - Đã chạy toàn bộ lời giải tham chiếu trên SQL Server 2022 hai vòng: A 10/10, B1 5/5, B2 12/12; K1–K5 đều PASS, cùng 20 ca kiểm thử và bộ smoke.
 - Làm rõ yêu cầu kiểm khuôn chuỗi trước khi đổi ngày trong hướng dẫn, mẫu B2 và xử lý lỗi. Giữ quy tắc và dữ liệu seed; không thay đáp số để bỏ qua sai lệch.
 - Sửa mã băm dữ liệu nhập: dùng VARCHAR(10) cho ngày sinh để NULL trở thành chuỗi rỗng, tránh CHAR(10) đệm 10 dấu cách và báo sai bài đúng. Giữ nguyên mã băm kỳ vọng.

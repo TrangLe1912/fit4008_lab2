@@ -6,7 +6,7 @@ Viết trong `MSSV_lab02/s02_partB2_import.sql`, ghi kết quả vào `s02_evide
 
 ## 20. Dữ liệu nguồn
 
-`dbo.Staging_CustomerImport` (do `04` tạo) có 300 dòng, mọi cột là chuỗi thô: `ImportRowID`, `FullName`, `Email`, `Phone`, `DateOfBirth`. Bảng này **chỉ đọc**: giữ nguyên, không xóa dòng lỗi, vì đó là bằng chứng. Đích là `dbo.s02_Customers` (800 khách sẵn có, giữ `PRIMARY KEY`, `UNIQUE` email và `CHECK` email như bảng gốc).
+`dbo.Staging_CustomerImport` (do `04` tạo) có 300 dòng. `ImportRowID` là số thứ tự dòng, kiểu `INT`; bốn cột dữ liệu khách hàng `FullName`, `Email`, `Phone`, `DateOfBirth` được giữ dưới dạng chuỗi thô. Bảng này **chỉ đọc**: giữ nguyên, không xóa dòng lỗi, vì đó là bằng chứng. Đích là `dbo.s02_Customers` (800 khách sẵn có, giữ `PRIMARY KEY`, `UNIQUE` email và `CHECK` email như bảng gốc).
 
 ## 21. Tám lý do loại và thứ tự ưu tiên
 

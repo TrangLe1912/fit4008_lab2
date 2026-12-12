@@ -38,7 +38,7 @@ Sau câu 4, tính tổng tiền hoàn hai cách: từ log chi tiết đơn (nố
 
 ## 19. Thử nghiệm: câu 3 thiếu lọc trạng thái
 
-**Tùy chọn, không tính vào điểm bắt buộc.** Sau câu 2 và trước câu 3 đúng, thử một khối riêng có `TRY…CATCH`, `BEGIN TRAN` và luôn `ROLLBACK`: chạy câu 3 **bỏ** điều kiện `Status = 'SUCCEEDED'` **trong giao dịch**. Ghi thông báo lỗi (Msg …, tên ràng buộc) và giải thích vì sao bị chặn, vì sao đó là điều tốt. Giữ nguyên `PaidAt`; các thanh toán chưa thành công có `PaidAt = NULL` sẽ vi phạm `CK_s02_Payments_PaidAt` khi bị đổi sang `REFUNDED`. Sau lỗi, chỉ `ROLLBACK` nếu `XACT_STATE() <> 0`, rồi kiểm `@@TRANCOUNT = 0`. Nếu bỏ qua, ghi “không thực hiện — thử nghiệm tùy chọn”.
+**Tùy chọn, không tính vào điểm bắt buộc.** Sau câu 2 và trước câu 3 đúng, thử một khối riêng có `TRY…CATCH`, `BEGIN TRAN` và luôn `ROLLBACK`: chạy câu 3 **bỏ** điều kiện `PaymentStatus = 'SUCCEEDED'` **trong giao dịch**. Ghi thông báo lỗi (Msg …, tên ràng buộc) và giải thích vì sao bị chặn, vì sao đó là điều tốt. Giữ nguyên `PaidAt`; các thanh toán chưa thành công có `PaidAt = NULL` sẽ vi phạm `CK_s02_Payments_PaidAt` khi bị đổi sang `REFUNDED`. Sau lỗi, chỉ `ROLLBACK` nếu `XACT_STATE() <> 0`, rồi kiểm `@@TRANCOUNT = 0`. Nếu bỏ qua, ghi “không thực hiện — thử nghiệm tùy chọn”.
 
 Làm sai và đã `COMMIT`: chạy lại `scripts/s02_1_setup_sandbox.sql` rồi làm lại từ câu 1.
 
