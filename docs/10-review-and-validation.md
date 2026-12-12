@@ -47,7 +47,7 @@ Mô phỏng dữ liệu không thay thế thực thi T-SQL. Phần xác minh đ�
 - K3 phát hiện sửa đơn giá ngoài yêu cầu đổi trạng thái; K4 phát hiện đổi tên khách cũ.
 - Setup từ chối chạy khi kết nối đã có giao dịch mở.
 
-Đây là kiểm tra tích hợp script hỗ trợ và các trường hợp lỗi, không phải bài giải tham khảo và không xác nhận cả quy trình hoàn vé/nhập đúng của sinh viên. Các số trong bảng tiêu chí chỉ được ghi PASS theo kết quả thực chạy của từng người.
+Bộ smoke công khai này kiểm tra script hỗ trợ và các trường hợp lỗi. Bộ tham chiếu private ở mục tiếp theo thực thi đầy đủ A/B1/B2. Sinh viên vẫn ghi PASS trong bài cá nhân theo kết quả thực chạy của chính mình.
 
 
 ## Xác minh đầy đủ A/B1/B2 trên SQL Server 2022
