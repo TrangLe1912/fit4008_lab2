@@ -30,7 +30,7 @@ Phần tự kiểm vẫn là phản hồi học tập, không chứng minh tác 
 | Mô phỏng độc lập từ seed bằng Python/SQLite | 10/10 mã băm đáp số A khớp; hai tổng tiền A1.3 bằng nhau; bốn mã băm tập ID B1 khớp; tám mã băm tập lỗi B2 và fingerprint dữ liệu nhập khớp; phép cân 300 = 195 + 105 |
 | Kiểm tra tĩnh | Kiểm đường dẫn/tựa mục Markdown nội bộ; mẫu nộp đủ 7 file; CSV/ảnh không bị Git ignore; Python/YAML đọc được; `git diff --check` |
 | SQL Server trên máy rà soát | **UNVERIFIED**: có `sqlcmd` nhưng môi trường không cho phép kết nối TCP `localhost:1433`; không có Docker để dựng engine tại chỗ |
-| SQL Server 2022 qua GitHub Actions | **PENDING**: xem [workflow](https://github.com/TrangLe1912/fit4008_lab2/actions/workflows/sqlserver-smoke.yml). Kết quả được xác nhận riêng khi lượt chạy hoàn tất |
+| SQL Server 2022 qua GitHub Actions | **PASS**: [lượt chạy #4](https://github.com/TrangLe1912/fit4008_lab2/actions/runs/48948930373), trên commit `70bc19c668c9226257ccd6b36349cdac711acaea`; toàn bộ bước kiểm tra tích hợp hoàn tất thành công ngày 12/12/2026. Các thay đổi sau commit này chỉ cập nhật tài liệu kết quả |
 
 Mô phỏng dữ liệu không thay thế thực thi T-SQL. Chưa xác nhận trọn bài giải A/B1/B2 trên SQL Server hoặc thao tác VS Code/Git trên Windows trong lượt rà soát này.
 

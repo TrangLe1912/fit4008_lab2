@@ -1,6 +1,6 @@
 # Lab02 – T-SQL nâng cao: truy vấn nhiều bảng, sửa theo tập hợp có dấu vết, nhập – làm sạch
 
-Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 · v0.2 (đã rà soát; trạng thái kiểm thử SQL Server xem [nhật ký kiểm tra](docs/10-review-and-validation.md))
+Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 · v0.2 · Script hỗ trợ đã kiểm thử trên SQL Server 2022 ([phạm vi kiểm tra](docs/10-review-and-validation.md))
 
 Dành cho lớp **CNTT 19-03** và **KHMT-HTTT 19-01**. Như Lab01: thảo luận theo nhóm 2-4 người (Operator, Verifier, Scribe), **thực hành và nộp bài cá nhân: mỗi sinh viên một repo**.
 
