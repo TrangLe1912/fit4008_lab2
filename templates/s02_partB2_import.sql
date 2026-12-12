@@ -15,7 +15,7 @@
      3  N'Email sai định dạng'          sau TRIM + LOWER vẫn không khớp '%_@_%._%'
      4  N'Email đã có trong Customers'  email (đã chuẩn hóa) trùng khách trong s02_Customers
      5  N'SĐT sai'                      có ký tự không phải số, hoặc dài quá 15 ký tự (NULL là hợp lệ)
-     6  N'Ngày sinh không chuyển được'  có giá trị nhưng không đọc được theo yyyy-MM-dd hoặc dd/MM/yyyy
+     6  N'Ngày sinh không chuyển được'  không đúng khuôn yyyy-MM-dd/dd/MM/yyyy, hoặc ngày không tồn tại
      7  N'Ngày sinh ngoài miền'         sau ngày hôm nay hoặc trước 1900-01-01 (NULL là hợp lệ)
      8  N'Email trùng trong tệp'        trong các dòng còn lại, email trùng dòng trước: giữ dòng đầu, ghi lỗi dòng sau
 
@@ -45,7 +45,10 @@ BEGIN TRANSACTION;
 /* ② Phát hiện lỗi → dbo.s02_ImportErrors
    Gợi ý: một CTE chuẩn hóa (TRIM họ tên; TRIM + LOWER email; đọc ngày bằng TRY_CONVERT theo
    đúng kiểu của từng mẫu: 23 cho yyyy-MM-dd, 103 cho dd/MM/yyyy), rồi CASE theo thứ tự ưu tiên.
-   Đừng để SQL Server tự ép kiểu ngày. Lý do 8 làm SAU khi đã ghi lỗi 1–7 và SAU khi chuẩn hóa email. */
+   Kiểm LEN = 10 và LIKE đúng khuôn chữ số/dấu phân cách trước TRY_CONVERT.
+   Ví dụ 15-08-1990 phải bị loại; TRY_CONVERT kiểu 103 có thể vẫn nhận dấu '-'.
+   Chỉ chọn kiểu 23 cho yyyy-MM-dd, kiểu 103 cho dd/MM/yyyy; không COALESCE hai kiểu
+   mà bỏ qua kiểm khuôn. Đừng để SQL Server tự ép kiểu ngày. Lý do 8 làm SAU khi đã ghi lỗi 1–7 và SAU khi chuẩn hóa email. */
 -- Chuẩn hóa chuỗi trống: NULLIF(TRIM(Phone), N''), NULLIF(TRIM(DateOfBirth), N'').
 -- TODO lý do 1–7
 

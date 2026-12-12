@@ -31,6 +31,7 @@ Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://gith
 | Msg 547 `The UPDATE statement conflicted with the CHECK constraint` | Câu 3 B1 thiếu lọc `SUCCEEDED` (bẫy cố ý), hoặc ghi trạng thái không hợp lệ | Ghi tên ràng buộc vào minh chứng, `ROLLBACK`, thêm điều kiện lọc |
 | Msg 2627 `Violation of UNIQUE KEY constraint 'UQ_s02_Customers_Email'` | Nhập dòng có email đã có hoặc trùng trong tệp | Kiểm lại lý do 4 và 8 |
 | Msg 2628 `String or binary data would be truncated` | Nhập số điện thoại dài quá 15 ký tự | Kiểm lại lý do 5 |
+| B2 ra 196 dòng nhập / 104 dòng loại; thiếu một lỗi ngày | Chỉ TRY_CONVERT mà chưa kiểm khuôn chuỗi; SQL Server có thể nhận dấu phân cách khác | Kiểm LEN = 10 và LIKE đúng yyyy-MM-dd hoặc dd/MM/yyyy trước khi chọn kiểu 23/103; xem §22 Phần B2 |
 | Msg 241 `Conversion failed when converting date…` | Dùng `CONVERT` thay vì `TRY_CONVERT`, hoặc sai kiểu ngày | Dùng `TRY_CONVERT(date, …, 23)` và `… 103` |
 | Câu lệnh treo | Một cửa sổ khác còn giao dịch chưa kết thúc | Ở cửa sổ đó chạy `SELECT @@TRANCOUNT;` rồi `ROLLBACK TRANSACTION;` nếu > 0 |
 | `Invalid object name 'dbo.s02_…'` (208) | Sai database, hoặc chưa chạy `s02_1` | `SELECT DB_NAME();` phải là `EventPassDB_Core` |

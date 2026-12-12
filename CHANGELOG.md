@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 – Xác minh đầy đủ A/B1/B2 (12/12/2026)
+
+- Lượt chạy lời giải thật xác nhận A đạt 10/10 và B1 đạt 5/5; phát hiện TRY_CONVERT nhận cả dấu phân cách ngoài hai khuôn ngày của B2.
+- Làm rõ yêu cầu kiểm khuôn chuỗi trước khi đổi ngày trong hướng dẫn, mẫu B2 và xử lý lỗi. Giữ quy tắc và dữ liệu seed; không thay đáp số để bỏ qua sai lệch.
+- Bộ lời giải và hồi quy được giữ riêng trong nhánh kiểm thử của repo private dành cho giảng viên; kết quả cuối ghi ở báo cáo rà soát.
+
 ## 0.2 – Rà soát theo Lab01 (12/12/2026)
 
 - Giữ mô hình thảo luận nhóm 2–4 người, mọi sinh viên tự làm đủ phần và push repo cá nhân; bổ sung phiếu dự đoán, nhận diện và kiểm tra chéo.
