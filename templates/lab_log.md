@@ -1,0 +1,71 @@
+# Nhật ký Lab02 — Cá nhân
+
+Họ tên: …  · MSSV: …  · Lớp: …
+GitHub username: …  · Repo cá nhân được cấp: …
+Nhóm thảo luận / `GroupCode`: `Gxx` (chỉ là mã hoạt động trên lớp).
+
+## Hoạt động nhóm trên lớp
+
+| Thành viên thảo luận | MSSV | Vai trong lượt thảo luận |
+| --- | --- | --- |
+| Tôi | | |
+| Bạn 1 | | |
+| Bạn 2 | | |
+
+Giữ phân vai của Lab01 (Operator, Verifier, Scribe), luân phiên giữa các phần. Mọi kết quả dưới đây là do **tôi tự chạy**. Chưa thực hiện thì ghi `UNVERIFIED`.
+
+## Phần 0 — Môi trường trên máy tôi
+
+| Bước | Thời điểm | Kết quả |
+| --- | --- | --- |
+| `99_verify.sql` (dùng lại CSDL của Lab01 hoặc dựng lại) | | …/22 PASS |
+| `04_seed_lab02_staging.sql` | | …/9 PASS (L2A–L2I) |
+| `s02_1_setup_sandbox.sql` | | `SANDBOX_READY`: … bảng OK · `TranCount` = … |
+
+`CurrentDatabase`: …  · `ProductVersion`: …
+
+## Phần A — Truy vấn
+
+- Số câu tôi PASS ở self-check K2: …/10. Chi tiết trong `s02_partA.md`.
+- Câu tôi sửa nhiều nhất và lỗi gặp phải: …
+
+## Phần B1 — Các lần tôi thay đổi dữ liệu
+
+Chép khối dưới cho mỗi lần tự chạy có `BEGIN TRANSACTION` (kể cả lần ROLLBACK và lần thử Payments thiếu lọc).
+
+```text
+Lần #: …        Thời điểm: …        Database: EventPassDB_Core        MSSV người chạy: …
+Câu: 1 / 2 / 3 / 4           Bảng: dbo.s02_…
+1. SELECT trước — điều kiện / nguồn (log nào): …
+2. @ExpectedRows = …
+3. BEGIN TRAN — DML: …   @AffectedRows (@@ROWCOUNT) = …   Số dòng log mới = …
+4. Quyết định: COMMIT / ROLLBACK — lý do của tôi: …   @@TRANCOUNT sau đó = …
+   Kiểm tra chéo (nếu có): người kiểm …; nhận xét … / chưa đối chiếu
+```
+
+## Phần B2 — Nhập – làm sạch
+
+```text
+Thời điểm: …   Nguồn: … dòng   Bảng lỗi: … dòng (DISTINCT ImportRowID: …)
+INSERT: @@ROWCOUNT = …   s02_ImportLog = … dòng   s02_Customers: 800 → …
+Phép cân: … = … + …      Quyết định: COMMIT / ROLLBACK — lý do: …
+File CSV bảng lỗi: evidence/s02_import_errors.csv  (có / chưa)
+```
+
+## Self-check lần cuối (`s02_3_self_check.sql`)
+
+| K1 | K2 | K3 | K4 | K5 | Thời điểm (`SELF_CHECK`) |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+## Exit ticket
+
+1. Một con số tôi suýt tin sai hôm nay, và cách tôi phát hiện: …
+2. Vì sao câu sau trong B1 nên lấy nguồn từ log của câu trước: …
+3. Điều tôi còn chưa chắc: …
+
+## Tiến độ Git cá nhân
+
+- Các nhiệm vụ tôi đã tự hoàn thành: …
+- Phần chưa xác minh và lý do: …
+- Đã push lên nhánh `main` của repo cá nhân và kiểm tra nội dung trên GitHub: có / chưa
