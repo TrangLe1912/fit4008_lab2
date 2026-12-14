@@ -1,6 +1,6 @@
 # Lab02 – T-SQL nâng cao: truy vấn nhiều bảng, sửa theo tập hợp có dấu vết, nhập – làm sạch
 
-Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 · v0.2.1 · Đã kiểm thử đầy đủ A/B1/B2 trên SQL Server 2022, lặp lại hai vòng ([phạm vi kiểm tra](docs/10-review-and-validation.md))
+Học phần **FIT4008 – Hệ quản trị cơ sở dữ liệu** · Buổi 2 
 
 Dành cho lớp **CNTT 19-03** và **KHMT-HTTT 19-01**. Như Lab01: thảo luận theo nhóm 2-4 người (Operator, Verifier, Scribe), **thực hành và nộp bài cá nhân: mỗi sinh viên một repo**.
 
@@ -10,13 +10,13 @@ Lab02 nối tiếp Lab01 trên cùng `EventPassDB_Core`. Ban tổ chức báo **
 
 Làm trên **đúng máy Windows x64 đã dùng cho Lab00 và Lab01**, kết nối **HQTCSDL-Local** trong VS Code.
 
-| Phần | Việc | Khi nào |
-| --- | --- | --- |
-| [Phần 0. Chuẩn bị](docs/02-preparation.md) | Kiểm tra CSDL Lab01 (99: 22/22 PASS), nạp bảng trung gian (04: 9/9 PASS); chỉ dựng lại nguồn khi cần | Trước buổi học; tạo sandbox ở Nhịp 2 sau khi chốt dự đoán |
-| [A. Truy vấn](docs/03-part-a.md) | A1 nhiều bảng (6 câu) · A2 kiểm tra khóa ngoại ghép (R03) · A3 window function; ghi đáp số vào `s02_Answers`, tự kiểm | Nhịp 4 |
-| [B1. Hoàn vé suất 6](docs/04-part-b1-refund.md) | 4 câu `UPDATE` theo tập hợp, nghi thức 4 bước, `OUTPUT INTO` log | Nhịp 6 |
-| [B2. Nhập – làm sạch](docs/05-part-b2-import.md) | Bảng lỗi theo 8 lý do, `INSERT … SELECT` + `OUTPUT`, phép cân nguồn = hợp lệ + bị loại | Nhịp 6 |
-| [B3. Chuyển giao](docs/06-part-b3-transfer.md) | Safety card v2 cho CSDL đồ án của nhóm | Nhịp 6, hoàn thiện ở nhà |
+| Phần | Việc | 
+| --- | --- |
+| [Phần 0. Chuẩn bị](docs/02-preparation.md) | Kiểm tra CSDL Lab01 (99: 22/22 PASS), nạp bảng trung gian (04: 9/9 PASS); chỉ dựng lại nguồn khi cần | 
+| [A. Truy vấn](docs/03-part-a.md) | A1 nhiều bảng (6 câu) · A2 kiểm tra khóa ngoại ghép (R03) · A3 window function; ghi đáp số vào `s02_Answers`, tự kiểm | 
+| [B1. Hoàn vé suất 6](docs/04-part-b1-refund.md) | 4 câu `UPDATE` theo tập hợp, nghi thức 4 bước, `OUTPUT INTO` log | 
+| [B2. Nhập – làm sạch](docs/05-part-b2-import.md) | Bảng lỗi theo 8 lý do, `INSERT … SELECT` + `OUTPUT`, phép cân nguồn = hợp lệ + bị loại |
+| [B3. Chuyển giao](docs/06-part-b3-transfer.md) | Safety card v2 cho CSDL đồ án của nhóm |
 | [Tự kiểm tra](docs/03-part-a.md#15-tự-kiểm-tra-bằng-s02_3_self_check) | Chạy `s02_3_self_check.sql` sau mỗi phần (K1–K5) | Bất cứ lúc nào |
 
 Trước khi bắt đầu, đọc [tổng quan và quy tắc lớp](docs/01-overview.md). Nghi thức DML 4 bước giữ nguyên như [Lab01](https://github.com/TrangLe1912/fit4008_lab1/blob/main/docs/03-safety-ritual.md).
