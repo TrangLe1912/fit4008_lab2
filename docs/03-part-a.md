@@ -35,6 +35,8 @@ Window function được tính sau `WHERE`: muốn lọc theo hạng, bọc tron
 
 A3.2: chỉ xét các đơn có vé `VALID` suất 6, cộng tiền hoàn theo đơn trước khi tính lũy kế; hoàn theo thứ tự `CreatedAt, OrderID`, dừng ở đơn đầu tiên vượt quỹ, không bỏ qua đơn lớn để chọn đơn sau. A3.3 xét toàn bộ `Orders`.
 
+**Tư duy A3.2:** trước khi chạy, dự đoán điều gì xảy ra khi hai đơn cùng `CreatedAt` nếu dùng `RANGE` chỉ sắp theo thời điểm, hoặc dùng `ROWS` nhưng chưa quy định thứ tự giữa các đơn đồng thời. Vì sao cần `ROWS` và `OrderID` để hoàn từng đơn theo thứ tự nghiệp vụ? Ghi 2–3 câu trong `s02_partA.md`; không cần thêm truy vấn hay đáp số K2.
+
 Tự học, không chấm: báo cáo cho ban tổ chức theo hạng vé (số vé, số khách, tiền hoàn, số khách đã có vé suất 7).
 
 ## 14. Ghi đáp số

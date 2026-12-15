@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 – Đồng bộ tư duy với Bài 2 (15/12/2026)
+
+- Mốc bản đã phát: `feb9588`. Bổ sung B2.0 về sáu chiều chất lượng và giới hạn ràng buộc; câu hỏi A3.2 về ROWS/RANGE và thứ tự.
+- Làm rõ chuẩn hóa email, đối soát định danh bằng EXCEPT/INTERSECT. Đồng bộ rubric B2 (giữ 2 điểm), minh chứng, checklist; không hồi tố bất lợi.
+- Chỉ sửa Markdown; giữ nguyên schema, dữ liệu, SQL mẫu, setup, self-check, đáp số. Không chép đè bài cá nhân.
+
 ## 0.2.1 – Xác minh đầy đủ A/B1/B2 (12/12/2026)
 
 - Chốt hướng dẫn: dùng đúng `PaymentStatus` trong thử nghiệm thanh toán; phân biệt khóa dòng staging `ImportRowID INT` với bốn cột khách hàng dạng chuỗi.

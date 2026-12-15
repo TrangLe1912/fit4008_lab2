@@ -26,6 +26,24 @@ Mỗi con số phải có lần chạy của chính tôi. Dán kết quả dạn
 
 ## 3. Phần B2 — Nhập – làm sạch
 
+### B2.0 — Dự đoán trước khi chạy
+
+| Lý do (theo §21) | Chiều chất lượng chính | Bảng đích chặn / chặn một phần / để lọt? Vì sao? |
+| --- | --- | --- |
+| 1. Thiếu họ tên | | |
+| 2. Thiếu email | | |
+| 3. Email sai định dạng | | |
+| 4. Email đã có trong Customers | | |
+| 5. SĐT sai | | |
+| 6. Ngày sinh không chuyển được | | |
+| 7. Ngày sinh ngoài miền | | |
+| 8. Email trùng trong tệp | | |
+
+- Chiều chưa thể kiểm chứng, lý do: …
+- Dự đoán nào được điều chỉnh sau thảo luận, vì sao (giữ bảng dự đoán): …
+
+### Kết quả thực chạy
+
 | Lý do | Số dòng |
 | --- | --- |
 | Thiếu họ tên | |
@@ -39,7 +57,10 @@ Mỗi con số phải có lần chạy của chính tôi. Dán kết quả dạn
 | **Tổng (DISTINCT ImportRowID)** | |
 
 - Phép cân: nguồn … = đã nhập … + bị loại …
+- Đối soát trước COMMIT: ánh xạ email log mới về ImportRowID hợp lệ …; mã thiếu …; mã thừa …; mã giao nhau …; kiểm số lần xuất hiện …
 - `s02_Customers`: 800 → …
+- Vì sao đủ số lượng vẫn có thể sai tập dòng? Ví dụ/kết quả của tôi: …
+- Vì sao kiểm tra trước không thay thế ràng buộc? Nêu một lỗi có thể lọt qua ràng buộc: …
 - Một dòng tôi chọn để giải thích kỹ (ImportRowID, giá trị gốc, lý do, vì sao lý do đó đứng trước): …
 - CSV bảng lỗi: `evidence/s02_import_errors.csv`
 

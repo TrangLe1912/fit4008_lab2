@@ -14,10 +14,13 @@
 - [ ] `s02_1_setup_sandbox.sql` với đúng mã nhóm; `SANDBOX_READY` mọi bảng OK
 - [ ] A: tự dự đoán → thảo luận → tự chạy → đối chiếu cho 10 câu; ghi đáp số vào `s02_Answers`
 - [ ] Self-check K2 = PASS (10/10) hoặc ghi rõ câu chưa đúng và lý do
+- [ ] A3.2: giải thích đơn cùng thời điểm, vai trò ROWS và OrderID
 - [ ] B1: 4 câu UPDATE theo nghi thức 4 bước, mỗi câu có `OUTPUT … INTO` log; câu sau lấy nguồn từ log câu trước
 - [ ] B1: ghi rõ đã thử câu 3 thiếu lọc trạng thái và kết quả, hoặc “không thực hiện — thử nghiệm tùy chọn”
 - [ ] Self-check K3 = PASS (5/5)
-- [ ] B2: bảng lỗi theo thứ tự ưu tiên, `INSERT … SELECT` + `OUTPUT`, phép cân; xuất CSV bảng lỗi
+- [ ] B2.0: dự đoán chiều chất lượng và giới hạn ràng buộc, giữ dự đoán ban đầu
+- [ ] B2: bảng lỗi đúng thứ tự, email chuẩn hóa trước loại trùng, `INSERT … SELECT` + `OUTPUT`, phép cân; xuất CSV bảng lỗi
+- [ ] B2: đối soát định danh trước COMMIT, kiểm số lần xuất hiện; giải thích vì sao cân số lượng chưa đủ và vẫn cần ràng buộc
 - [ ] Self-check K4 = PASS
 - [ ] B3: safety card v2 có ≥ 2 thao tác cập nhật có `OUTPUT` + 1 quy trình nhập – làm sạch
 - [ ] Self-check K1 = PASS (không DML trên bảng nguồn)

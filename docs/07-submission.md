@@ -101,11 +101,16 @@ Thảo luận và kiểm tra chéo theo vai; mỗi người tự chạy và hoà
 | Truy vấn nhiều bảng | A1.1–A1.6 có truy vấn, đúng tối thiểu 5/6; A1.3 đối soát hai cách; giải thích con số phình khi `JOIN` | 2 |
 | R03 và window function | A2 dùng `NOT EXISTS` đủ ba điều kiện; A3.1–A3.3 đúng; có câu đề xuất ROW_NUMBER hay RANK | 1,5 |
 | Sửa theo tập hợp có dấu vết | B1 đủ 4 câu, nghi thức 4 bước, `OUTPUT INTO` log, câu sau lấy nguồn từ log; K3 = PASS; giải thích điều kiện lọc trạng thái và cách rollback khi lỗi (thử Msg 547 là tùy chọn) | 2 |
-| Nhập – làm sạch | Bảng lỗi đúng thứ tự ưu tiên, `INSERT … SELECT` + `OUTPUT`, phép cân, CSV bảng lỗi; K4 = PASS | 2 |
+| Nhập – làm sạch: phát hiện lỗi | Bảng lỗi đúng và đúng thứ tự ưu tiên | 0,5 |
+| Nhập – làm sạch: thực thi | Chuẩn hóa và `INSERT … SELECT` + `OUTPUT` đúng | 0,5 |
+| Nhập – làm sạch: kiểm chứng | Phép cân, đối soát định danh, CSV bảng lỗi; K4 = PASS | 0,5 |
+| Nhập – làm sạch: giải thích | Dự đoán B2.0 có lý do; giải thích giới hạn ràng buộc và vì sao cân số lượng chưa đủ COMMIT | 0,5 |
 | Chuyển giao | Safety card v2: ≥ 2 thao tác có `OUTPUT` + 1 quy trình nhập – làm sạch, có tiêu chí rollback | 1 |
 | Nhật ký và trung thực bằng chứng | Nhật ký đủ nhận diện, các lần chạy, exit ticket; ghi `UNVERIFIED` khi cần; bài đã push | 0,5 |
 | **Tổng** | | **10** |
 
 Bài có thao tác DML trên bảng nguồn hoặc bảng trung gian bị đánh giá **chưa đạt** tiêu chí an toàn. Giảng viên có thể điều chỉnh trọng số và thông báo trên lớp.
+
+**Chuyển tiếp từ bản `feb9588`:** sinh viên đã bắt đầu chỉ bổ sung câu hỏi A3.2 và B2.0 vào Markdown bài cá nhân hiện có, không sao chép đè mẫu, không cần chạy lại SQL đã đúng chỉ vì cập nhật tài liệu. Với bài đã làm/nộp trước thông báo, không áp dụng hồi tố bất lợi; có thể giải thích bổ sung trên lớp hoặc giữ rubric cũ. Tổng điểm vẫn 10.
 
 [Tiếp: Phần VIII. Xử lý lỗi](08-troubleshooting.md)
