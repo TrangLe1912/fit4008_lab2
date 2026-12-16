@@ -25,6 +25,10 @@ Lỗi kết nối và dựng CSDL: xem [xử lý lỗi của Lab00](https://gith
 | Lỗi 51200 / 51201 khi chạy self-check | Chưa chạy `s02_1` | Chạy `scripts/s02_1_setup_sandbox.sql` |
 | Lỗi 51310 / 51320 | Cửa sổ B1/B2 còn giao dịch mở | Kết thúc giao dịch hiện có trước khi chạy bài |
 | Lỗi 51321 | B2 không còn trạng thái ban đầu | Lưu minh chứng; reset `s02_1` rồi chạy lại B1 và B2 |
+| B1: một câu báo `ExpectedRows = 0`, `Decision = ROLLBACK` | Điều kiện vẫn là `1 = 0`; câu trước chưa `COMMIT` nên log nguồn còn trống; hoặc câu này đã làm xong ở lần chạy trước | Kiểm dòng `TODO` của câu; xem bảng kết quả của câu trước; câu đã xong thì bỏ qua, vô hại |
+| B1: `OutsideRows > 0`, `Decision = ROLLBACK` | Tập mục tiêu có dòng sai trạng thái cũ hoặc ngoài phạm vi | Xem bảng "trạng thái trong tập" của câu đó, sửa điều kiện rồi chạy lại |
+| B2: `CHƯA ĐIỀN ĐỦ`, `Decision = ROLLBACK` | TODO 1, 2 hoặc 3 chưa phát hiện được dòng nào | Điền đủ TODO 1–3, chạy lại cả file |
+| B2: `PhepCan = CHƯA CÂN`, `Decision = ROLLBACK` | TODO 4 còn `NULL`, hoặc đếm số lỗi thay vì số dòng nguồn bị loại | Đếm theo khóa của dòng nguồn trong bảng lỗi |
 | K1 FAIL | Đã sửa bảng nguồn hoặc bảng trung gian | Dừng, ghi lại câu lệnh đã chạy. Làm mới: `01` → `02` → `99` → `04` → `s02_1` |
 | K2 `CHƯA NỘP` dù đã chạy khối ghi đáp số | Khối chưa `COMMIT`, hoặc để chuỗi rỗng | Kiểm `RowsInserted` = 10 và `@@TRANCOUNT` = 0 |
 | K3 / K4 FAIL và đã `COMMIT` sai | Sai điều kiện, hoặc chạy lại câu đã chạy | Lưu minh chứng; chạy lại `s02_1` rồi làm lại **cả B1 và B2**. Reset xóa kết quả cả hai phần, giữ đáp số A |

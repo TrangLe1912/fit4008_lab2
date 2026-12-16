@@ -7,6 +7,9 @@
    Chỉ ĐỌC dữ liệu (SELECT). Riêng khối cuối ghi đáp số vào dbo.s02_Answers
    để s02_3_self_check.sql chấm PASS/FAIL.
    Trước mỗi câu: ghi dự đoán cá nhân vào s02_partA.md, rồi mới chạy.
+
+   BẮT BUỘC (8 câu, làm ở nhà trước Buổi 3): A1.1–A1.6, A2, A3.3.
+   NÂNG CAO (không bắt buộc): A3.1, A3.2. Chưa làm thì để trống đáp số; K2 sẽ báo hai câu này chưa đúng.
    ===================================================================== */
 USE EventPassDB_Core;
 GO
@@ -62,7 +65,7 @@ GO
 -- TODO trên dbo.s02_SessionSeats_NoFK
 
 
-/* ---------- A3.1 Xếp hạng khách suất 6 theo tiền hoàn ----------
+/* ---------- [NÂNG CAO] A3.1 Xếp hạng khách suất 6 theo tiền hoàn ----------
    Lọc "top 8" bằng ROW_NUMBER và bằng RANK. Window function không đặt trong WHERE được:
    tính tổng tiền theo khách trong CTE rồi xếp hạng/lọc ở ngoài.
    ROW_NUMBER: ORDER BY TienHoan DESC, CustomerID.
@@ -70,7 +73,7 @@ GO
 -- TODO
 
 
-/* ---------- A3.2 Quỹ hoàn 300 triệu, hoàn theo thứ tự đơn đặt trước ----------
+/* ---------- [NÂNG CAO] A3.2 Quỹ hoàn 300 triệu, hoàn theo thứ tự đơn đặt trước ----------
    SUM(…) OVER (ORDER BY CreatedAt, OrderID ROWS UNBOUNDED PRECEDING). Bao nhiêu đơn hoàn được? Lũy kế tại đơn cuối? */
 -- TODO
 
@@ -104,8 +107,8 @@ INSERT INTO dbo.s02_Answers (QuestionID, Answer) VALUES
     ('A1.5', N''),   -- SoKhach
     ('A1.6', N''),   -- SoDon;SoDongJoin
     ('A2',   N''),   -- Core;NoFK
-    ('A3.1', N''),   -- RowNumber;Rank
-    ('A3.2', N''),   -- SoDon;LuyKe
+    ('A3.1', N''),   -- RowNumber;Rank      (nâng cao, có thể để trống)
+    ('A3.2', N''),   -- SoDon;LuyKe         (nâng cao, có thể để trống)
     ('A3.3', N'');   -- SoDonMax;CustomerID;SoKhach
 
 DECLARE @RowsInserted INT = @@ROWCOUNT;
