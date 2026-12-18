@@ -6,6 +6,8 @@ Nhóm thảo luận / `GroupCode`: `Gxx` (chỉ là mã hoạt động trên l�
 
 Truy vấn nằm trong `s02_partA.sql`. Ở đây ghi dự đoán, kết quả tự chạy và nhận xét. Ghi dự đoán **trước** khi chạy và giữ nguyên kể cả khi sai.
 
+Làm ở nhà, push trước Buổi 3. **Bắt buộc:** A1.1–A1.6, A2, A3.3. **Nâng cao:** A3.1, A3.2 (để trống nếu không làm).
+
 ## A1. Truy vấn nhiều bảng
 
 | Câu | Dự đoán của tôi | Kết quả tôi chạy được | Self-check | Nhận xét (một câu) |
@@ -34,9 +36,13 @@ Vì sao bảng gốc ra con số đó mà bản sao thì không? Ràng buộc n�
 
 | Câu | Dự đoán | Kết quả | Self-check |
 | --- | --- | --- | --- |
-| A3.1 Lọc ≤ 8: ROW_NUMBER · RANK | | | |
-| A3.2 Quỹ 300 triệu: số đơn · lũy kế | | | |
+| A3.1 *(nâng cao)* Lọc ≤ 8: ROW_NUMBER · RANK | | | |
+| A3.2 *(nâng cao)* Quỹ 300 triệu: số đơn · lũy kế | | | |
 | A3.3 Số đơn nhiều nhất · khách · số khách ≥ 2 đơn | | | |
+
+Ở A3.3, trong cùng một khách, đơn nào nhận số 1 và vì sao cần thêm `OrderID` vào `ORDER BY`: …
+
+*Nâng cao (nếu làm):*
 
 Ở A3.1, nếu ban tổ chức chỉ ưu tiên được 8 khách, tôi đề xuất dùng `ROW_NUMBER` hay `RANK`, vì sao (một câu): …
 

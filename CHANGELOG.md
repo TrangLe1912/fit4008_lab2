@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 – Bản dạy CNTT 19-03 sau điều chỉnh học phần (16/12/2026)
+
+- Lộ trình mới: Phần 0 và Phần A làm ở nhà, nộp trước Buổi 3; B1, B2 làm trên lớp Buổi 3. B3 chuyển thành nâng cao.
+- Phần A: 8 câu bắt buộc (A1.1–A1.6, A2, A3.3); A3.1, A3.2 nâng cao. Giữ nguyên đáp số và self-check.
+- B1: khung viết sẵn nghi thức 4 bước cho cả 4 câu; mỗi câu sinh viên chỉ điền điều kiện chọn tập mục tiêu (`@MucTieu`). Kiểm log mới (`OutsideRows`) và đối chiếu tiền có sẵn. Thử nghiệm câu 3 thiếu lọc chuyển thành khối nâng cao trong chú thích.
+- B2: khung chuẩn hóa sẵn vào `#Chuan`, làm sẵn lý do 2, 3, 5, 6, 7, câu `INSERT … OUTPUT`, đối soát định danh và quyết định COMMIT. Sinh viên điền TODO 1–4 (lý do 1, 4, 8 và số dòng bị loại). Có lưới an toàn khi chưa điền đủ.
+- B2.0 bắt buộc ba chiều chất lượng; sáu chiều là nâng cao. Thêm câu hỏi "vì sao" bắt buộc cho B1 (§19) và B2 (§23).
+- Rubric 10 điểm mới; phần nâng cao không tính vào 10 điểm. Cập nhật mẫu Markdown, checklist, xử lý lỗi.
+- Đã kiểm trên SQL Server 2022 (container dùng một lần): khung chưa điền chạy an toàn; khung đã điền cho K3 = PASS, K4 = PASS; chạy lại B1 vô hại; thiếu TODO 4 thì ROLLBACK. Không đổi schema, dữ liệu, setup, self-check.
+
 ## 0.2.2 – Đồng bộ tư duy với Bài 2 (15/12/2026)
 
 - Mốc bản đã phát: `feb9588`. Bổ sung B2.0 về sáu chiều chất lượng và giới hạn ràng buộc; câu hỏi A3.2 về ROWS/RANGE và thứ tự.
